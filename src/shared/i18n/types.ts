@@ -101,6 +101,20 @@ export interface MessageCatalog {
   'host.exportPngCustomScale': string;
   'host.exportPngCustomPrompt': string;
   'host.exportPngInvalidScale': string;
+
+  // Status bar word count
+  'status.wordsMixed': string;
+  'status.wordsSplit': string;
+  'status.charsNoSpaces': string;
+  'status.charsWithSpaces': string;
+  'status.tooltipTitle': string;
+  'status.tooltipMixed': string;
+  'status.tooltipCjk': string;
+  'status.tooltipLatin': string;
+  'status.tooltipCharsNoSpaces': string;
+  'status.tooltipCharsWithSpaces': string;
+  'status.tooltipReadingTime': string;
+  'status.tooltipClickHint': string;
 }
 
 export type MessageKey = keyof MessageCatalog;

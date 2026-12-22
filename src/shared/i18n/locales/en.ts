@@ -103,4 +103,18 @@ export const en: MessageBundle = {
   'host.exportPngCustomScale': 'Custom scale...',
   'host.exportPngCustomPrompt': 'Enter scale multiplier (e.g. 2, 4, 8, max 12)',
   'host.exportPngInvalidScale': 'Please enter a number between 0.5 and 12.',
+
+  // Status bar word count
+  'status.wordsMixed': '{count} words',
+  'status.wordsSplit': 'CJK {cjk} · EN {en}',
+  'status.charsNoSpaces': '{count} chars (no spaces)',
+  'status.charsWithSpaces': '{count} chars',
+  'status.tooltipTitle': 'Word Count',
+  'status.tooltipMixed': 'Mixed words (CJK + English): {count}',
+  'status.tooltipCjk': 'CJK characters: {count}',
+  'status.tooltipLatin': 'English / number words: {count}',
+  'status.tooltipCharsNoSpaces': 'Characters (excluding spaces): {count}',
+  'status.tooltipCharsWithSpaces': 'Characters (including spaces): {count}',
+  'status.tooltipReadingTime': 'Estimated reading time: ~{minutes} min',
+  'status.tooltipClickHint': 'Click to switch display metric',
 };

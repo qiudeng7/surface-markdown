@@ -103,4 +103,18 @@ export const zhCn: MessageBundle = {
   'host.exportPngCustomScale': '自定义倍率...',
   'host.exportPngCustomPrompt': '输入放大倍率（例如 2、4、8，最大 12）',
   'host.exportPngInvalidScale': '请输入 0.5 到 12 之间的数字。',
+
+  // Status bar word count
+  'status.wordsMixed': '{count} 字',
+  'status.wordsSplit': '中文 {cjk} · 英文 {en} 词',
+  'status.charsNoSpaces': '{count} 字符（不含空格）',
+  'status.charsWithSpaces': '{count} 字符（含空格）',
+  'status.tooltipTitle': '字数统计',
+  'status.tooltipMixed': '中英混排字数（汉字 + 英文词）：{count}',
+  'status.tooltipCjk': '中文字数：{count}',
+  'status.tooltipLatin': '英文 / 数字词数：{count}',
+  'status.tooltipCharsNoSpaces': '字符数（不含空格）：{count}',
+  'status.tooltipCharsWithSpaces': '字符数（含空格）：{count}',
+  'status.tooltipReadingTime': '预计阅读时间：约 {minutes} 分钟',
+  'status.tooltipClickHint': '点击切换状态栏显示口径',
 };
