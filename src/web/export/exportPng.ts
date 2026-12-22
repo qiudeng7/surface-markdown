@@ -10,11 +10,19 @@ const EXCLUDED_SELECTORS = [
   '.sm-code-lang-popover',
   '.sm-code-copy-btn',
   '.sm-code-delete-btn',
+  '.sm-custom-caret',
+  '.sm-slash-menu',
 ];
+
+const TRANSPARENT_PIXEL =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 function shouldIncludeNode(node: HTMLElement): boolean {
   if (!(node instanceof HTMLElement)) {
     return true;
+  }
+  if (node instanceof HTMLImageElement && (!node.complete || node.naturalWidth === 0)) {
+    return false;
   }
   for (const selector of EXCLUDED_SELECTORS) {
     if (node.matches?.(selector)) {
@@ -57,7 +65,9 @@ export async function exportEditorToPngBase64(
     backgroundColor,
     width,
     height,
-    cacheBust: true,
+    cacheBust: false,
+    skipFonts: true,
+    imagePlaceholder: TRANSPARENT_PIXEL,
     filter: shouldIncludeNode,
     style: {
       margin: '0',
