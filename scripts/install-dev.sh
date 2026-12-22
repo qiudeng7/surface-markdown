@@ -8,8 +8,8 @@ VSIX_PATH="${PROJECT_DIR}/surface-markdown-${EXT_VERSION}.vsix"
 EXT_ROOT="${HOME}/.vscode-server/extensions"
 EXT_DIR="${EXT_ROOT}/${EXT_ID}-${EXT_VERSION}"
 
-# Find latest vscode-server remote CLI
-CODE_CLI="$(ls -dt "${HOME}"/.vscode-server/cli/servers/Stable-*/server/bin/remote-cli/code 2>/dev/null | head -n 1 || true)"
+# Find latest vscode-server CLI
+CODE_CLI="$(ls -dt "${HOME}"/.vscode-server/cli/servers/Stable-*/server/bin/code-server 2>/dev/null | head -n 1 || true)"
 
 if [[ ! -f "${VSIX_PATH}" ]]; then
   echo "VSIX not found at ${VSIX_PATH}. Run 'npm run package' first." >&2
