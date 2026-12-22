@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.vsix
+.temp/
+.worktrees/
+.DS_Store
+*.log

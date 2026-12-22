@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="860" viewBox="0 0 1360 860" role="img" aria-labelledby="sa3-title sa3-desc">
+  <title id="sa3-title">surface-markdown 整体架构图</title>
+  <desc id="sa3-desc">host 与 web 为并列的加载与被加载关系。左侧 host 为运行在 24g Extension Host 的极薄外壳；右侧 web 为编辑器主体，内部按通信与同步、交互外壳、VSCode 手感、富块子系统、数据与语法、编辑内核六个子域分层组织。</desc>
+  <defs>
+    <marker id="sa3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#426B91" />
+    </marker>
+    <marker id="sa3-arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#52606D" />
+    </marker>
+  </defs>
+
+  <rect width="1360" height="860" fill="#FFFFFF" />
+
+  <text x="40" y="50" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="26" font-weight="600" fill="#25313A">surface-markdown 整体架构图</text>
+
+  <!-- Left Container: host -->
+  <rect x="40" y="90" width="270" height="725" fill="#F5F7FA" stroke="#CBD5DF" stroke-width="1.2" />
+  <rect x="40" y="90" width="270" height="50" fill="#EEF3F8" stroke="#CBD5DF" stroke-width="1.2" />
+  <text x="175" y="121" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="18" font-weight="600" fill="#25313A">host（VSCode 薄壳）</text>
+
+  <rect x="62" y="175" width="226" height="105" rx="4" fill="#FFFFFF" stroke="#426B91" stroke-width="1.5" />
+  <text x="175" y="214" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16.5" font-weight="600" fill="#25313A">Webview 加载器</text>
+  <text x="175" y="240" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">零白屏首屏 HTML</text>
+  <text x="175" y="261" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">加载 dist/web · 刷新生效</text>
+
+  <rect x="62" y="340" width="226" height="150" rx="4" fill="#FFFFFF" stroke="#426B91" stroke-width="1.5" />
+  <text x="175" y="380" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16.5" font-weight="600" fill="#25313A">VSCode 能力透传</text>
+  <text x="175" y="408" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">TextDocument 读写监听</text>
+  <text x="175" y="430" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">配置同步 · 切原生源码</text>
+  <text x="175" y="452" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">图片落盘与 URI 转换</text>
+  <text x="175" y="474" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">打开工作区文件 / 外链</text>
+
+  <text x="175" y="785" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#52606D">运行于 24g Extension Host</text>
+
+  <!-- Cross-boundary connections -->
+  <path d="M288 227 L420 227" fill="none" stroke="#426B91" stroke-width="1.8" marker-end="url(#sa3-arrow-blue)" />
+  <text x="365" y="214" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#426B91">加载 Webview</text>
+
+  <path d="M288 405 L420 405" fill="none" stroke="#426B91" stroke-width="1.6" marker-end="url(#sa3-arrow-blue)" />
+  <path d="M420 425 L288 425" fill="none" stroke="#426B91" stroke-width="1.6" marker-end="url(#sa3-arrow-blue)" />
+  <text x="365" y="392" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" fill="#426B91">protocol</text>
+  <text x="365" y="446" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#426B91">postMessage</text>
+
+  <!-- Right Container: web -->
+  <rect x="420" y="90" width="900" height="725" fill="#F5F7FA" stroke="#CBD5DF" stroke-width="1.2" />
+  <rect x="420" y="90" width="900" height="50" fill="#EDF5F4" stroke="#CBD5DF" stroke-width="1.2" />
+  <text x="870" y="121" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="18" font-weight="600" fill="#25313A">web（编辑器主体 · 运行于桌面端 Webview）</text>
+
+  <!-- Row 1 Left: 通信与同步 -->
+  <rect x="445" y="162" width="415" height="122" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="445" y="162" width="415" height="34" fill="#EEF3F8" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="652.5" y="184" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#426B91">通信与同步</text>
+
+  <rect x="460" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#426B91" stroke-width="1.4" />
+  <text x="520" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">Host 桥接</text>
+  <text x="520" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">可 Mock 单测</text>
+
+  <rect x="592" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#426B91" stroke-width="1.4" />
+  <text x="652" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">文档同步</text>
+  <text x="652" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">增量 · rev 防回环</text>
+
+  <rect x="724" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#426B91" stroke-width="1.4" />
+  <text x="784" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">视图状态</text>
+  <text x="784" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">滚动 · 光标 · 折叠</text>
+
+  <!-- Row 1 Right: 交互外壳 -->
+  <rect x="880" y="162" width="415" height="122" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="880" y="162" width="415" height="34" fill="#EDF5F4" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="1087.5" y="184" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#477C80">交互外壳</text>
+
+  <rect x="895" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#477C80" stroke-width="1.4" />
+  <text x="955" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">主题与配色</text>
+  <text x="955" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">--vscode-* 联动</text>
+
+  <rect x="1027" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#477C80" stroke-width="1.4" />
+  <text x="1087" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">查找替换</text>
+  <text x="1087" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">检索 · 高亮 · 替换</text>
+
+  <rect x="1159" y="210" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#477C80" stroke-width="1.4" />
+  <text x="1219" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">大纲与菜单</text>
+  <text x="1219" y="256" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">导航 · 右键 · 切源码</text>
+
+  <!-- Row 2: VSCode 手感（编辑行为层） -->
+  <rect x="445" y="330" width="850" height="126" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="445" y="330" width="850" height="34" fill="#F6F1EB" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="870" y="352" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#8A735C">VSCode 手感（编辑行为层）</text>
+
+  <rect x="462" y="380" width="152" height="60" rx="4" fill="#FFFFFF" stroke="#8A735C" stroke-width="1.4" />
+  <text x="538" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">键位与命令</text>
+  <text x="538" y="427" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">全自研块/行操作</text>
+
+  <rect x="628" y="380" width="152" height="60" rx="4" fill="#FFFFFF" stroke="#8A735C" stroke-width="1.4" />
+  <text x="704" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">成对包裹</text>
+  <text x="704" y="427" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">选区自动包裹符号</text>
+
+  <rect x="794" y="380" width="152" height="60" rx="4" fill="#FFFFFF" stroke="#8A735C" stroke-width="1.4" />
+  <text x="870" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">中英文分词</text>
+  <text x="870" y="427" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">按词移动与删词</text>
+
+  <rect x="960" y="380" width="152" height="60" rx="4" fill="#FFFFFF" stroke="#8A735C" stroke-width="1.4" />
+  <text x="1036" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">实时输入规则</text>
+  <text x="1036" y="427" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">语法触发 · 避让 IME</text>
+
+  <rect x="1126" y="380" width="152" height="60" rx="4" fill="#FFFFFF" stroke="#8A735C" stroke-width="1.4" />
+  <text x="1202" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">剪贴板与拖放</text>
+  <text x="1202" y="427" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">清洗 · 粘贴图 · 双格式</text>
+
+  <!-- Row 3: 富块子系统 -->
+  <rect x="445" y="502" width="850" height="122" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="445" y="502" width="850" height="34" fill="#EDF5EF" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="870" y="524" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#327354">富块子系统（复杂节点视图）</text>
+
+  <rect x="462" y="550" width="192" height="58" rx="4" fill="#FFFFFF" stroke="#327354" stroke-width="1.4" />
+  <text x="558" y="576" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">代码块子编辑器</text>
+  <text x="558" y="596" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">高亮 · 缩进 · 局部全选</text>
+
+  <rect x="670" y="550" width="192" height="58" rx="4" fill="#FFFFFF" stroke="#327354" stroke-width="1.4" />
+  <text x="766" y="576" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">表格子系统</text>
+  <text x="766" y="596" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">Tab 跳格 · 行列编辑</text>
+
+  <rect x="878" y="550" width="192" height="58" rx="4" fill="#FFFFFF" stroke="#327354" stroke-width="1.4" />
+  <text x="974" y="576" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">媒体与链接解析</text>
+  <text x="974" y="596" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">本地图片 · Ctrl+Click</text>
+
+  <rect x="1086" y="550" width="192" height="58" rx="4" fill="#FFFFFF" stroke="#327354" stroke-width="1.4" />
+  <text x="1182" y="576" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A">标题与列表折叠</text>
+  <text x="1182" y="596" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">大纲折叠 · 任务勾选</text>
+
+  <!-- Row 4 Left: 数据与语法 -->
+  <rect x="445" y="670" width="415" height="122" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="445" y="670" width="415" height="34" fill="#F3EFF6" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="652.5" y="692" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#786783">数据与语法（纯模块）</text>
+
+  <rect x="460" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="520" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">Schema</text>
+  <text x="520" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">文档节点模型</text>
+
+  <rect x="592" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="652" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">MD 编解码</text>
+  <text x="652" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">解析 · 低 diff 写回</text>
+
+  <rect x="724" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="784" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">原始语法保真</text>
+  <text x="784" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">FM · HTML · 注释</text>
+
+  <!-- Row 4 Right: 编辑内核 -->
+  <rect x="880" y="670" width="415" height="122" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.1" />
+  <rect x="880" y="670" width="415" height="34" fill="#F3EFF6" stroke="#CBD5DF" stroke-width="1.1" />
+  <text x="1087.5" y="692" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14.5" font-weight="600" fill="#786783">编辑内核（纯模块）</text>
+
+  <rect x="895" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="955" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">裸 ProseMirror</text>
+  <text x="955" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">选区 · IME · 事务</text>
+
+  <rect x="1027" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="1087" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">历史与脏态</text>
+  <text x="1087" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">撤销栈对齐保存点</text>
+
+  <rect x="1159" y="718" width="120" height="58" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.4" />
+  <text x="1219" y="744" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A">安全净化</text>
+  <text x="1219" y="764" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52606D">HTML / 链接过滤</text>
+
+  <!-- Clean vertical layer-to-layer dependency arrows inside web -->
+  <path d="M652.5 284 L652.5 330" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+  <path d="M1087.5 284 L1087.5 330" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+
+  <path d="M652.5 456 L652.5 502" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+  <path d="M1087.5 456 L1087.5 502" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+
+  <path d="M652.5 624 L652.5 670" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+  <path d="M1087.5 624 L1087.5 670" fill="none" stroke="#52606D" stroke-width="1.6" marker-end="url(#sa3-arrow-slate)" />
+</svg>

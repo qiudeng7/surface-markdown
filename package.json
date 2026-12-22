@@ -1,0 +1,170 @@
+{
+  "name": "surface-markdown",
+  "displayName": "Surface Markdown",
+  "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
+  "version": "0.1.0",
+  "publisher": "qiudeng7",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qiudeng7/surface-markdown.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "categories": [
+    "Other",
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onCustomEditor:surfaceMarkdown.editor"
+  ],
+  "main": "./dist/host/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "surfaceMarkdown.editor",
+        "displayName": "Surface Markdown",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "surfaceMarkdown.openWithSurface",
+        "title": "Surface Markdown: Open in Surface Markdown"
+      },
+      {
+        "command": "surfaceMarkdown.openWithSource",
+        "title": "Surface Markdown: Switch to Source Editor"
+      },
+      {
+        "command": "surfaceMarkdown.reloadWebview",
+        "title": "Surface Markdown: Reload Editor Webview"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "surfaceMarkdown.openWithSurface",
+          "when": "resourceExtname == .md && activeCustomEditorId != surfaceMarkdown.editor",
+          "group": "navigation"
+        },
+        {
+          "command": "surfaceMarkdown.openWithSource",
+          "when": "activeCustomEditorId == surfaceMarkdown.editor",
+          "group": "navigation"
+        },
+        {
+          "command": "surfaceMarkdown.reloadWebview",
+          "when": "activeCustomEditorId == surfaceMarkdown.editor",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Surface Markdown",
+      "properties": {
+        "surfaceMarkdown.themeMode": {
+          "type": "string",
+          "enum": [
+            "follow-vscode",
+            "light",
+            "dark",
+            "custom"
+          ],
+          "default": "follow-vscode",
+          "description": "Color theme mode for Surface Markdown editor."
+        },
+        "surfaceMarkdown.customColors": {
+          "type": "object",
+          "default": {},
+          "properties": {
+            "background": {
+              "type": "string",
+              "description": "Custom editor background CSS color."
+            },
+            "foreground": {
+              "type": "string",
+              "description": "Custom editor foreground CSS color."
+            },
+            "accent": {
+              "type": "string",
+              "description": "Custom accent/link CSS color."
+            }
+          },
+          "description": "Custom color overrides when themeMode is set to custom."
+        },
+        "surfaceMarkdown.fontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "Override editor body font family. Empty inherits VSCode font."
+        },
+        "surfaceMarkdown.fontSize": {
+          "type": "number",
+          "default": 15,
+          "description": "Base font size in pixels."
+        },
+        "surfaceMarkdown.maxWidth": {
+          "type": "number",
+          "default": 860,
+          "description": "Maximum readable content width in pixels. 0 disables the limit."
+        },
+        "surfaceMarkdown.imageDir": {
+          "type": "string",
+          "default": "images",
+          "description": "Relative directory next to the markdown file for pasted/dropped images."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build:host": "node scripts/build-host.mjs",
+    "build:web": "vite build",
+    "build": "node scripts/build-host.mjs && vite build",
+    "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "package": "node scripts/build-host.mjs && vite build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "monaco-editor": "^0.52.2",
+    "prosemirror-commands": "^1.7.0",
+    "prosemirror-dropcursor": "^1.8.2",
+    "prosemirror-gapcursor": "^1.3.2",
+    "prosemirror-history": "^1.4.1",
+    "prosemirror-inputrules": "^1.5.0",
+    "prosemirror-model": "^1.25.0",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-tables": "^1.6.4",
+    "prosemirror-transform": "^1.10.4",
+    "prosemirror-view": "^1.38.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.13.10",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.1",
+    "vitest": "^3.0.8"
+  }
+}
