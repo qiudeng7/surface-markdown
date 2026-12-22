@@ -144,6 +144,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
 
   private readonly sessions = new Map<vscode.WebviewPanel, PanelSession>();
   private activePanel: vscode.WebviewPanel | undefined;
+  private lastActivePanel: vscode.WebviewPanel | undefined;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -165,6 +166,8 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     this.sessions.set(webviewPanel, session);
     if (webviewPanel.active) {
       this.activePanel = webviewPanel;
+      this.lastActivePanel = webviewPanel;
+      void vscode.commands.executeCommand('setContext', 'surfaceMarkdown.hasOutline', true);
     }
 
     let rev = 0;
@@ -211,11 +214,14 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       webviewPanel.onDidChangeViewState((event) => {
         if (event.webviewPanel.active) {
           this.activePanel = event.webviewPanel;
+          this.lastActivePanel = event.webviewPanel;
           this.outlineProvider?.setHeadings(session.headings);
+          void vscode.commands.executeCommand('setContext', 'surfaceMarkdown.hasOutline', true);
         } else {
           if (this.activePanel === event.webviewPanel) {
             this.activePanel = undefined;
-            this.outlineProvider?.clear();
+            // Keep outline visible while user clicks into the Explorer sidebar;
+            // only hide if another non-surface tab becomes active or all panels close.
           }
           const mode = vscode.workspace.getConfiguration('files').get<string>('autoSave', 'off');
           if ((mode === 'onFocusChange' || mode === 'onWindowChange') && document.isDirty) {
@@ -381,6 +387,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
             session.headings = message.headings;
             if (this.activePanel === webviewPanel || webviewPanel.active) {
               this.outlineProvider?.setHeadings(message.headings);
+              void vscode.commands.executeCommand('setContext', 'surfaceMarkdown.hasOutline', true);
             }
             break;
           }
@@ -411,6 +418,12 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       if (this.activePanel === webviewPanel) {
         this.activePanel = undefined;
         this.outlineProvider?.clear();
+      }
+      if (this.lastActivePanel === webviewPanel) {
+        this.lastActivePanel = undefined;
+      }
+      if (this.sessions.size === 0) {
+        void vscode.commands.executeCommand('setContext', 'surfaceMarkdown.hasOutline', false);
       }
       for (const disposable of disposables) {
         disposable.dispose();
@@ -470,6 +483,12 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       if (session.panel.active) {
         this.activePanel = session.panel;
         return session;
+      }
+    }
+    if (this.lastActivePanel) {
+      const recent = this.sessions.get(this.lastActivePanel);
+      if (recent) {
+        return recent;
       }
     }
     return undefined;

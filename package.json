@@ -2,7 +2,7 @@
   "name": "surface-markdown",
   "displayName": "Surface Markdown",
   "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -63,7 +63,7 @@
         {
           "id": "surfaceMarkdown.outline",
           "name": "Surface Outline",
-          "when": "activeCustomEditorId == surfaceMarkdown.editor"
+          "when": "surfaceMarkdown.hasOutline"
         }
       ]
     },
