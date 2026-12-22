@@ -1,0 +1,186 @@
+/* Heading & Nested List Folding */
+.sm-folded-hidden {
+  display: none !important;
+}
+
+.sm-fold-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--sm-muted-fg, var(--vscode-descriptionForeground));
+  font-size: 0.78em;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0.55;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.sm-fold-toggle:hover,
+.sm-fold-toggle.is-folded {
+  opacity: 1;
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+  background: var(--sm-toolbar-hover, var(--vscode-toolbar-hoverBackground));
+}
+
+.sm-fold-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--sm-border, var(--vscode-panel-border));
+  background: var(--sm-surface, var(--vscode-editorWidget-background));
+  color: var(--sm-muted-fg, var(--vscode-descriptionForeground));
+  font-family: var(--sm-mono-family, var(--vscode-editor-font-family));
+  font-size: 0.7em;
+  font-weight: 500;
+  line-height: 1.4;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.sm-is-folded {
+  position: relative;
+}
+
+/* Table Floating Controls */
+.sm-table-controls {
+  position: absolute;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--sm-border, var(--vscode-panel-border));
+  background: var(--sm-toolbar-bg, var(--vscode-editorWidget-background));
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+  box-shadow: 0 4px 14px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.24));
+  font-family: var(--sm-font-family, var(--vscode-font-family));
+  font-size: 12px;
+  line-height: 1;
+}
+
+.sm-table-ctrl-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sm-table-ctrl-btn:hover {
+  background: var(--sm-toolbar-hover, var(--vscode-toolbar-hoverBackground));
+}
+
+.sm-table-ctrl-btn.is-active {
+  border-color: var(--sm-accent, var(--vscode-textLink-foreground));
+  background: var(--sm-selection, var(--vscode-editor-selectionBackground));
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+}
+
+.sm-table-ctrl-btn.is-danger:hover {
+  background: var(--sm-error-bg, var(--vscode-inputValidation-errorBackground));
+  color: var(--sm-error-fg, var(--vscode-errorForeground));
+}
+
+/* Inline Link & Image Edit Bubble */
+.sm-inline-bubble {
+  position: absolute;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--sm-border, var(--vscode-panel-border));
+  background: var(--sm-toolbar-bg, var(--vscode-editorWidget-background));
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+  box-shadow: 0 6px 18px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.28));
+  font-family: var(--sm-font-family, var(--vscode-font-family));
+  font-size: 12px;
+}
+
+.sm-inline-bubble-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sm-inline-bubble-input {
+  min-width: 140px;
+  max-width: 240px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--vscode-input-border, var(--sm-border));
+  background: var(--vscode-input-background, var(--sm-bg));
+  color: var(--vscode-input-foreground, var(--sm-fg));
+  font-family: var(--sm-mono-family, var(--vscode-editor-font-family));
+  font-size: 12px;
+  line-height: 1.3;
+  outline: none;
+}
+
+.sm-inline-bubble-input::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--sm-muted-fg));
+}
+
+.sm-inline-bubble-input:focus {
+  border-color: var(--vscode-focusBorder, var(--sm-accent));
+}
+
+.sm-inline-bubble-input.is-invalid {
+  border-color: var(--sm-error-fg, var(--vscode-errorForeground));
+  background: var(--sm-error-bg, var(--vscode-inputValidation-errorBackground));
+}
+
+.sm-inline-bubble-btn {
+  appearance: none;
+  border: 1px solid var(--sm-border, var(--vscode-panel-border));
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: var(--sm-surface, var(--vscode-editorWidget-background));
+  color: var(--sm-fg, var(--vscode-editor-foreground));
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sm-inline-bubble-btn:hover {
+  background: var(--sm-toolbar-hover, var(--vscode-toolbar-hoverBackground));
+}
+
+.sm-inline-bubble-btn.is-primary {
+  border-color: var(--sm-accent, var(--vscode-button-background));
+  background: var(--vscode-button-background, var(--sm-accent));
+  color: var(--vscode-button-foreground, var(--sm-bg));
+}
+
+.sm-inline-bubble-btn.is-primary:hover {
+  background: var(--vscode-button-hoverBackground, var(--sm-accent));
+}
+
+.sm-inline-bubble-btn.is-danger:hover {
+  border-color: var(--sm-error-fg, var(--vscode-errorForeground));
+  background: var(--sm-error-bg, var(--vscode-inputValidation-errorBackground));
+  color: var(--sm-error-fg, var(--vscode-errorForeground));
+}
