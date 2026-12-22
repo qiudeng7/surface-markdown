@@ -96,6 +96,11 @@ export interface MessageCatalog {
   'host.exportPngNeedEditor': string;
   'host.exportPngFailed': string;
   'host.savePngFailed': string;
+  'host.exportPngPickScale': string;
+  'host.exportPngDefaultTag': string;
+  'host.exportPngCustomScale': string;
+  'host.exportPngCustomPrompt': string;
+  'host.exportPngInvalidScale': string;
 }
 
 export type MessageKey = keyof MessageCatalog;

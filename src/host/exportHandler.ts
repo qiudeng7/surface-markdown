@@ -2,6 +2,62 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { t } from '../shared/i18n';
 
+const PRESET_SCALES = [1, 2, 3, 4];
+
+export async function promptExportPngScale(): Promise<number | null> {
+  const cfgScale = vscode.workspace
+    .getConfiguration('surfaceMarkdown')
+    .get<number>('exportPngScale', 2);
+  const defaultScale =
+    typeof cfgScale === 'number' && Number.isFinite(cfgScale) && cfgScale >= 0.5 && cfgScale <= 6
+      ? cfgScale
+      : 2;
+
+  const scales = PRESET_SCALES.includes(defaultScale)
+    ? PRESET_SCALES
+    : [defaultScale, ...PRESET_SCALES].sort((a, b) => a - b);
+
+  const orderedScales = [defaultScale, ...scales.filter((s) => s !== defaultScale)];
+
+  const items: Array<vscode.QuickPickItem & { value: number | 'custom' }> = [
+    ...orderedScales.map((scale) => ({
+      label: `${scale}x`,
+      description: scale === defaultScale ? t('host.exportPngDefaultTag') : undefined,
+      value: scale as number,
+    })),
+    {
+      label: t('host.exportPngCustomScale'),
+      value: 'custom',
+    },
+  ];
+
+  const picked = await vscode.window.showQuickPick(items, {
+    placeHolder: t('host.exportPngPickScale'),
+  });
+  if (!picked) {
+    return null;
+  }
+  if (picked.value !== 'custom') {
+    return picked.value;
+  }
+
+  const raw = await vscode.window.showInputBox({
+    prompt: t('host.exportPngCustomPrompt'),
+    value: String(defaultScale),
+    validateInput(input) {
+      const num = Number(input.trim());
+      if (!Number.isFinite(num) || num < 0.5 || num > 6) {
+        return t('host.exportPngInvalidScale');
+      }
+      return undefined;
+    },
+  });
+  if (raw === undefined) {
+    return null;
+  }
+  return Number(raw.trim());
+}
+
 export async function saveExportedPng(
   documentUri: vscode.Uri,
   base64Data: string,

@@ -16,7 +16,7 @@ import {
   type WebToHostMessage,
 } from '../shared/protocol';
 import type { SurfaceOutlineProvider } from './outlineView';
-import { saveExportedPng } from './exportHandler';
+import { promptExportPngScale, saveExportedPng } from './exportHandler';
 import { pickImageAsset } from './assetPicker';
 import { buildWebviewHtml } from './webviewHtml';
 
@@ -500,14 +500,19 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     } satisfies HostToWebMessage);
   }
 
-  public requestExportPng(): void {
+  public async requestExportPng(): Promise<void> {
     const session = this.getActiveSession();
     if (!session) {
       void vscode.window.showWarningMessage(t('host.exportPngNeedEditor'));
       return;
     }
+    const scale = await promptExportPngScale();
+    if (scale === null) {
+      return;
+    }
     void session.panel.webview.postMessage({
       type: 'export:png',
+      scale,
     } satisfies HostToWebMessage);
   }
 

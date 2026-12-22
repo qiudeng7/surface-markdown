@@ -98,4 +98,9 @@ export const zhCn: MessageBundle = {
   'host.exportPngNeedEditor': '请先在 Surface Markdown 中打开文档后再导出 PNG。',
   'host.exportPngFailed': '导出 PNG 失败：{error}',
   'host.savePngFailed': '保存 PNG 失败：{error}',
+  'host.exportPngPickScale': '选择 PNG 导出放大倍率',
+  'host.exportPngDefaultTag': '默认',
+  'host.exportPngCustomScale': '自定义倍率...',
+  'host.exportPngCustomPrompt': '输入放大倍率（例如 2、3、4，最大 6）',
+  'host.exportPngInvalidScale': '请输入 0.5 到 6 之间的数字。',
 };

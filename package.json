@@ -2,7 +2,7 @@
   "name": "surface-markdown",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -168,6 +168,13 @@
           "type": "string",
           "default": "images",
           "description": "Relative directory next to the markdown file for pasted/dropped images."
+        },
+        "surfaceMarkdown.exportPngScale": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Default pixel scale ratio for PNG export (1-6)."
         }
       }
     }

@@ -98,4 +98,9 @@ export const en: MessageBundle = {
   'host.exportPngNeedEditor': 'Open a document in Surface Markdown before exporting PNG.',
   'host.exportPngFailed': 'Failed to export PNG: {error}',
   'host.savePngFailed': 'Failed to save PNG: {error}',
+  'host.exportPngPickScale': 'Select PNG export scale ratio',
+  'host.exportPngDefaultTag': 'Default',
+  'host.exportPngCustomScale': 'Custom scale...',
+  'host.exportPngCustomPrompt': 'Enter scale multiplier (e.g. 2, 3, 4, max 6)',
+  'host.exportPngInvalidScale': 'Please enter a number between 0.5 and 6.',
 };

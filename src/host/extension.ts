@@ -70,8 +70,8 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('surfaceMarkdown.exportPng', () => {
-      provider.requestExportPng();
+    vscode.commands.registerCommand('surfaceMarkdown.exportPng', async () => {
+      await provider.requestExportPng();
     }),
   );
 
