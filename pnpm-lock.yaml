@@ -11,6 +11,9 @@ importers:
       dompurify:
         specifier: ^3.2.4
         version: 3.5.2
+      html-to-image:
+        specifier: ^2.0.1
+        version: 2.0.1
       monaco-editor:
         specifier: ^0.52.2
         version: 0.52.2
@@ -35,6 +38,9 @@ importers:
       prosemirror-schema-list:
         specifier: ^1.5.1
         version: 1.6.1
+      prosemirror-search:
+        specifier: ^1.1.2
+        version: 1.1.2
       prosemirror-state:
         specifier: ^1.4.3
         version: 1.4.4
@@ -1112,6 +1118,9 @@ packages:
     resolution: {integrity: sha512-Y22oTqIU4uuPgEemfz7NDJz6OeKf12Lsu+QC+s3BVpda64lTiMYCyGwg5ki4vFxkMwQdeZDl2adZoqUgdFuTgQ==}
     engines: {node: '>=18'}
 
+  html-to-image@2.0.1:
+    resolution: {integrity: sha512-LcNToxsW8xn9X6jNMip0iK1bxFTSsmVKXZSHG2Bc3dnZII7UcTRsST6MqaYaxyqOzuJclcgFUJxTDsN5UCtcAg==}
+
   htmlparser2@10.1.0:
     resolution: {integrity: sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==}
 
@@ -1614,6 +1623,9 @@ packages:
 
   prosemirror-schema-list@1.6.1:
     resolution: {integrity: sha512-QiL/QjgCWr+3Mhukm48E5d3XCC8lVEIanixGkXbWKUyxCUGy4ntVffFapmMwQ4vxhZw+8i7117W2N6FSyqyWfA==}
+
+  prosemirror-search@1.1.2:
+    resolution: {integrity: sha512-9/Fze04/nDf3JW/GzzR+/uUrOlJmrCZwfZMqF/LSfT+xvu3w/wqL1szE6cCN+O71cOKNqtdTbY1lTEnf750Dwg==}
 
   prosemirror-state@1.4.4:
     resolution: {integrity: sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw==}
@@ -3133,6 +3145,8 @@ snapshots:
     dependencies:
       whatwg-encoding: 3.1.1
 
+  html-to-image@2.0.1: {}
+
   htmlparser2@10.1.0:
     dependencies:
       domelementtype: 2.3.0
@@ -3859,6 +3873,12 @@ snapshots:
       prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
       prosemirror-transform: 1.13.0
+
+  prosemirror-search@1.1.2:
+    dependencies:
+      prosemirror-model: 1.25.13
+      prosemirror-state: 1.4.4
+      prosemirror-view: 1.44.4
 
   prosemirror-state@1.4.4:
     dependencies:

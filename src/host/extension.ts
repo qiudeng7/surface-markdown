@@ -66,6 +66,12 @@ export function activate(context: vscode.ExtensionContext): void {
       provider.reloadActiveWebview();
     }),
   );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.exportPng', () => {
+      provider.requestExportPng();
+    }),
+  );
 }
 
 export function deactivate(): void {}

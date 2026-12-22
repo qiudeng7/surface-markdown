@@ -10,6 +10,7 @@ import {
   type WebToHostMessage,
 } from '../shared/protocol';
 import type { SurfaceOutlineProvider } from './outlineView';
+import { saveExportedPng } from './exportHandler';
 import { buildWebviewHtml } from './webviewHtml';
 
 interface PanelSession {
@@ -383,6 +384,23 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
             }
             break;
           }
+
+          case 'export:pngResult': {
+            if (message.error || !message.base64Data) {
+              void vscode.window.showErrorMessage(
+                `Failed to export PNG: ${message.error ?? 'empty image data'}`,
+              );
+              break;
+            }
+            try {
+              await saveExportedPng(document.uri, message.base64Data, message.suggestedName);
+            } catch (error) {
+              void vscode.window.showErrorMessage(
+                `Failed to save PNG: ${error instanceof Error ? error.message : String(error)}`,
+              );
+            }
+            break;
+          }
         }
       }),
     );
@@ -408,6 +426,17 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     void session.panel.webview.postMessage({
       type: 'outline:reveal',
       pos,
+    } satisfies HostToWebMessage);
+  }
+
+  public requestExportPng(): void {
+    const session = this.getActiveSession();
+    if (!session) {
+      void vscode.window.showWarningMessage('Open a document in Surface Markdown before exporting PNG.');
+      return;
+    }
+    void session.panel.webview.postMessage({
+      type: 'export:png',
     } satisfies HostToWebMessage);
   }
   public reloadActiveWebview(): void {
