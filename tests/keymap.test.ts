@@ -143,6 +143,57 @@ describe('autoPair 选区自动包裹', () => {
     }
   });
 
+  it('非空选区输入 `、*、**、~~ 直接施加行内样式而不插入字面符号', () => {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+
+    const doc = parseMarkdownToDoc('hello world');
+    const state = EditorState.create({
+      doc,
+      selection: TextSelection.create(doc, 1, 6), // "hello"
+      plugins: [createAutoPairPlugin()],
+    });
+    const view = new EditorView(mount, { state });
+
+    try {
+      // 第一次 * -> 斜体
+      view.someProp('handleKeyDown', (fn) =>
+        fn(view, new KeyboardEvent('keydown', { key: '*', cancelable: true })),
+      );
+      expect(view.state.doc.textContent).toBe('hello world');
+      expect(view.state.doc.rangeHasMark(1, 6, markdownSchema.marks.em)).toBe(true);
+
+      // 第二次 * (**) -> 升级为加粗
+      view.someProp('handleKeyDown', (fn) =>
+        fn(view, new KeyboardEvent('keydown', { key: '*', cancelable: true })),
+      );
+      expect(view.state.doc.textContent).toBe('hello world');
+      expect(view.state.doc.rangeHasMark(1, 6, markdownSchema.marks.strong)).toBe(true);
+      expect(view.state.doc.rangeHasMark(1, 6, markdownSchema.marks.em)).toBe(false);
+
+      // 输入 ` -> 直接变成行内代码
+      view.someProp('handleKeyDown', (fn) =>
+        fn(view, new KeyboardEvent('keydown', { key: '`', cancelable: true })),
+      );
+      expect(view.state.doc.textContent).toBe('hello world');
+      expect(view.state.doc.rangeHasMark(1, 6, markdownSchema.marks.code)).toBe(true);
+
+      // 在普通文本 "world" 上快速连续输入 ~~ -> 保持删除线
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 7, 12)));
+      view.someProp('handleKeyDown', (fn) =>
+        fn(view, new KeyboardEvent('keydown', { key: '~', cancelable: true })),
+      );
+      view.someProp('handleKeyDown', (fn) =>
+        fn(view, new KeyboardEvent('keydown', { key: '~', cancelable: true })),
+      );
+      expect(view.state.doc.textContent).toBe('hello world');
+      expect(view.state.doc.rangeHasMark(7, 12, markdownSchema.marks.strike)).toBe(true);
+    } finally {
+      view.destroy();
+      mount.remove();
+    }
+  });
+
   it('在代码块内或 IME 合成态下不触发自动包裹', () => {
     const mount = document.createElement('div');
     document.body.appendChild(mount);
