@@ -51,14 +51,21 @@ function readEditorConfig(): EditorConfig {
   const fontSize = cfg.get<number>('fontSize', DEFAULT_EDITOR_CONFIG.fontSize);
   const maxWidth = cfg.get<number>('maxWidth', DEFAULT_EDITOR_CONFIG.maxWidth);
   const imageDir = cfg.get<string>('imageDir', DEFAULT_EDITOR_CONFIG.imageDir);
+  const vscodeEditorFontSize = vscode.workspace
+    .getConfiguration('editor')
+    .get<number>('fontSize', 14);
+  const resolvedFontSize =
+    typeof fontSize === 'number' && Number.isFinite(fontSize) && fontSize > 0
+      ? fontSize
+      : typeof vscodeEditorFontSize === 'number' && Number.isFinite(vscodeEditorFontSize) && vscodeEditorFontSize > 0
+        ? vscodeEditorFontSize
+        : 14;
 
   return {
     themeMode,
     customColors,
     fontFamily: typeof fontFamily === 'string' ? fontFamily : DEFAULT_EDITOR_CONFIG.fontFamily,
-    fontSize: typeof fontSize === 'number' && Number.isFinite(fontSize) && fontSize > 0
-      ? fontSize
-      : DEFAULT_EDITOR_CONFIG.fontSize,
+    fontSize: resolvedFontSize,
     maxWidth: typeof maxWidth === 'number' && Number.isFinite(maxWidth) && maxWidth >= 0
       ? maxWidth
       : DEFAULT_EDITOR_CONFIG.maxWidth,
@@ -168,20 +175,55 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     renderHtml();
 
     const disposables: vscode.Disposable[] = [];
+    let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearAutoSaveTimer = (): void => {
+      if (autoSaveTimer !== null) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+    };
+
+    const scheduleAutoSave = (): void => {
+      const filesCfg = vscode.workspace.getConfiguration('files');
+      const mode = filesCfg.get<string>('autoSave', 'off');
+      if (mode !== 'afterDelay') {
+        return;
+      }
+      const delay = Math.max(0, filesCfg.get<number>('autoSaveDelay', 1000));
+      clearAutoSaveTimer();
+      autoSaveTimer = setTimeout(() => {
+        autoSaveTimer = null;
+        if (document.isDirty) {
+          void document.save();
+        }
+      }, delay);
+    };
 
     disposables.push(
       webviewPanel.onDidChangeViewState((event) => {
         if (event.webviewPanel.active) {
           this.activePanel = event.webviewPanel;
-        } else if (this.activePanel === event.webviewPanel) {
-          this.activePanel = undefined;
+        } else {
+          if (this.activePanel === event.webviewPanel) {
+            this.activePanel = undefined;
+          }
+          const mode = vscode.workspace.getConfiguration('files').get<string>('autoSave', 'off');
+          if ((mode === 'onFocusChange' || mode === 'onWindowChange') && document.isDirty) {
+            clearAutoSaveTimer();
+            void document.save();
+          }
         }
       }),
     );
 
     disposables.push(
       vscode.workspace.onDidChangeConfiguration((event) => {
-        if (event.affectsConfiguration('surfaceMarkdown')) {
+        if (
+          event.affectsConfiguration('surfaceMarkdown') ||
+          event.affectsConfiguration('editor.fontSize') ||
+          event.affectsConfiguration('editor.fontFamily')
+        ) {
           postMessage({
             type: 'config:update',
             config: readEditorConfig(),
@@ -269,6 +311,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
             } finally {
               isApplyingEdit = false;
             }
+            scheduleAutoSave();
             break;
           }
 
@@ -329,6 +372,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     );
 
     webviewPanel.onDidDispose(() => {
+      clearAutoSaveTimer();
       this.sessions.delete(webviewPanel);
       if (this.activePanel === webviewPanel) {
         this.activePanel = undefined;
