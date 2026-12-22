@@ -1,0 +1,13 @@
+{
+  "extension.displayName": "Surface Markdown",
+  "extension.description": "贴合 VSCode 原生快捷键手感与主题配色的真所见即所得 Markdown 编辑器",
+  "cmd.openWithSurface": "Surface Markdown: 使用 Surface Markdown 打开",
+  "cmd.openWithSource": "Surface Markdown: 切换到源码编辑器",
+  "cmd.reloadWebview": "Surface Markdown: 重新加载编辑器视图",
+  "cmd.exportPng": "Surface Markdown: 导出为高清 PNG",
+  "cmd.find": "Surface Markdown: 查找",
+  "cmd.replace": "Surface Markdown: 替换",
+  "cmd.pastePlainText": "Surface Markdown: 无样式粘贴",
+  "viewContainer.title": "Markdown 大纲",
+  "view.outline.name": "大纲"
+}

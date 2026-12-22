@@ -1,0 +1,13 @@
+{
+  "extension.displayName": "Surface Markdown",
+  "extension.description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
+  "cmd.openWithSurface": "Surface Markdown: Open in Surface Markdown",
+  "cmd.openWithSource": "Surface Markdown: Switch to Source Editor",
+  "cmd.reloadWebview": "Surface Markdown: Reload Editor Webview",
+  "cmd.exportPng": "Surface Markdown: Export as PNG",
+  "cmd.find": "Surface Markdown: Find",
+  "cmd.replace": "Surface Markdown: Replace",
+  "cmd.pastePlainText": "Surface Markdown: Paste as Plain Text",
+  "viewContainer.title": "Surface Outline",
+  "view.outline.name": "Outline"
+}

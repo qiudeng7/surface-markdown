@@ -13,6 +13,7 @@ import {
   deleteTable,
 } from '../blocks/tableView';
 import { serializeDocToMarkdown } from '../core/codec';
+import { t } from '../../shared/i18n';
 
 export interface ContextMenuOptions {
   getView: () => EditorView | null;
@@ -151,10 +152,10 @@ export function createContextMenu(
         shortcut: string;
         mark: MarkType | undefined;
       }> = [
-        { id: 'format-bold', label: 'Bold', shortcut: 'Ctrl+B', mark: marks.strong },
-        { id: 'format-italic', label: 'Italic', shortcut: 'Ctrl+I', mark: marks.em },
-        { id: 'format-code', label: 'Inline Code', shortcut: 'Ctrl+`', mark: marks.code },
-        { id: 'format-strike', label: 'Strikethrough', shortcut: 'Alt+Shift+5', mark: marks.strike },
+        { id: 'format-bold', label: t('menu.bold'), shortcut: 'Ctrl+B', mark: marks.strong },
+        { id: 'format-italic', label: t('menu.italic'), shortcut: 'Ctrl+I', mark: marks.em },
+        { id: 'format-code', label: t('menu.inlineCode'), shortcut: 'Ctrl+`', mark: marks.code },
+        { id: 'format-strike', label: t('menu.strikethrough'), shortcut: 'Alt+Shift+5', mark: marks.strike },
       ];
 
       for (const spec of formatSpecs) {
@@ -173,13 +174,13 @@ export function createContextMenu(
       if (isInTable(state)) {
         entries.push({ type: 'separator' });
         const tableSpecs: Array<{ id: string; label: string; cmd: Command; danger?: boolean }> = [
-          { id: 'table-add-row-before', label: 'Insert Row Above', cmd: addRowBefore },
-          { id: 'table-add-row-after', label: 'Insert Row Below', cmd: addRowAfter },
-          { id: 'table-add-col-before', label: 'Insert Column Left', cmd: addColumnBefore },
-          { id: 'table-add-col-after', label: 'Insert Column Right', cmd: addColumnAfter },
-          { id: 'table-delete-row', label: 'Delete Row', cmd: deleteRow, danger: true },
-          { id: 'table-delete-col', label: 'Delete Column', cmd: deleteColumn, danger: true },
-          { id: 'table-delete-table', label: 'Delete Table', cmd: deleteTable, danger: true },
+          { id: 'table-add-row-before', label: t('menu.insertRowAbove'), cmd: addRowBefore },
+          { id: 'table-add-row-after', label: t('menu.insertRowBelow'), cmd: addRowAfter },
+          { id: 'table-add-col-before', label: t('menu.insertColLeft'), cmd: addColumnBefore },
+          { id: 'table-add-col-after', label: t('menu.insertColRight'), cmd: addColumnAfter },
+          { id: 'table-delete-row', label: t('menu.deleteRow'), cmd: deleteRow, danger: true },
+          { id: 'table-delete-col', label: t('menu.deleteCol'), cmd: deleteColumn, danger: true },
+          { id: 'table-delete-table', label: t('menu.deleteTable'), cmd: deleteTable, danger: true },
         ];
 
         for (const spec of tableSpecs) {
@@ -199,7 +200,7 @@ export function createContextMenu(
     entries.push(
       {
         id: 'copy-markdown',
-        label: 'Copy as Markdown',
+        label: t('menu.copyAsMarkdown'),
         disabled: !view,
         run: () => {
           const currentView = options.getView();
@@ -210,13 +211,13 @@ export function createContextMenu(
       },
       {
         id: 'open-search',
-        label: 'Find & Replace',
+        label: t('menu.findAndReplace'),
         shortcut: 'Ctrl+F',
         run: () => options.onOpenSearch(),
       },
       {
         id: 'switch-source',
-        label: 'Switch to Source Editor',
+        label: t('menu.switchToSource'),
         run: () => options.onSwitchSource(),
       },
     );

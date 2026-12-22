@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
+import { setLocale } from '../shared/i18n';
 import { SurfaceMarkdownEditorProvider } from './editorProvider';
 import { SurfaceOutlineProvider } from './outlineView';
 
 export function activate(context: vscode.ExtensionContext): void {
+  setLocale(vscode.env.language);
   const outlineProvider = new SurfaceOutlineProvider();
   const provider = new SurfaceMarkdownEditorProvider(context.extensionUri, outlineProvider);
 

@@ -1,6 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 
 export interface FoldingController {
   getFoldedIds(): string[];
@@ -84,7 +85,7 @@ function createFoldToggleWidget(
     button.setAttribute('aria-expanded', String(!isFolded));
     button.setAttribute('aria-label', isFolded ? 'Expand section' : 'Collapse section');
     button.textContent = label ?? (isFolded ? '▸' : '·');
-    button.title = isFolded ? 'Click to expand' : 'Click to collapse';
+    button.title = isFolded ? t('fold.expand') : t('fold.collapse');
 
     button.addEventListener('mousedown', (event) => {
       event.preventDefault();

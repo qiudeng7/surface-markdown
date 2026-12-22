@@ -1,6 +1,7 @@
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 import { sanitizeHref } from '../core/sanitizer';
 
 export interface LinkHoverCardOptions {
@@ -104,20 +105,20 @@ export function createLinkHoverCardPlugin(
       openBtn.type = 'button';
       openBtn.className = 'sm-link-hover-btn';
       openBtn.dataset.action = 'open';
-      openBtn.textContent = 'Open';
-      openBtn.title = 'Open link (Ctrl+Click)';
+      openBtn.textContent = t('link.open');
+      openBtn.title = t('link.openTitle');
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'sm-link-hover-btn';
       editBtn.dataset.action = 'edit';
-      editBtn.textContent = 'Edit';
+      editBtn.textContent = t('link.edit');
 
       const unlinkBtn = document.createElement('button');
       unlinkBtn.type = 'button';
       unlinkBtn.className = 'sm-link-hover-btn is-danger';
       unlinkBtn.dataset.action = 'unlink';
-      unlinkBtn.textContent = 'Unlink';
+      unlinkBtn.textContent = t('link.unlink');
 
       previewRow.append(hrefText, openBtn, editBtn, unlinkBtn);
 
@@ -136,7 +137,7 @@ export function createLinkHoverCardPlugin(
       saveBtn.type = 'button';
       saveBtn.className = 'sm-link-hover-btn is-primary';
       saveBtn.dataset.action = 'save';
-      saveBtn.textContent = 'Save';
+      saveBtn.textContent = t('link.save');
 
       editRow.append(hrefInput, saveBtn);
       card.append(previewRow, editRow);

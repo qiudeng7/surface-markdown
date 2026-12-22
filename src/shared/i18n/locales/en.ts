@@ -1,0 +1,101 @@
+import type { MessageBundle } from '../types';
+
+export const en: MessageBundle = {
+  // Search bar
+  'search.findPlaceholder': 'Find',
+  'search.replacePlaceholder': 'Replace',
+  'search.toggleReplace': 'Toggle Replace',
+  'search.matchCase': 'Match Case',
+  'search.useRegex': 'Use Regular Expression',
+  'search.prevMatch': 'Previous Match (Shift+Enter)',
+  'search.nextMatch': 'Next Match (Enter)',
+  'search.close': 'Close (Escape)',
+  'search.replace': 'Replace',
+  'search.replaceAll': 'Replace All',
+  'search.noResults': 'No results',
+
+  // Context menu
+  'menu.bold': 'Bold',
+  'menu.italic': 'Italic',
+  'menu.inlineCode': 'Inline Code',
+  'menu.strikethrough': 'Strikethrough',
+  'menu.insertRowAbove': 'Insert Row Above',
+  'menu.insertRowBelow': 'Insert Row Below',
+  'menu.insertColLeft': 'Insert Column Left',
+  'menu.insertColRight': 'Insert Column Right',
+  'menu.deleteRow': 'Delete Row',
+  'menu.deleteCol': 'Delete Column',
+  'menu.deleteTable': 'Delete Table',
+  'menu.copyAsMarkdown': 'Copy as Markdown',
+  'menu.findAndReplace': 'Find & Replace',
+  'menu.switchToSource': 'Switch to Source Editor',
+
+  // Slash commands
+  'slash.image.label': 'Image',
+  'slash.image.desc': 'Pick local image or insert image node',
+  'slash.table.label': 'Table',
+  'slash.table.desc': 'Insert a 3x3 table with header',
+  'slash.code.label': 'Code Block',
+  'slash.code.desc': 'Insert a Monaco code block',
+  'slash.h1.label': 'Heading 1',
+  'slash.h1.desc': 'Large section heading',
+  'slash.h2.label': 'Heading 2',
+  'slash.h2.desc': 'Medium section heading',
+  'slash.h3.label': 'Heading 3',
+  'slash.h3.desc': 'Small section heading',
+  'slash.todo.label': 'Task List',
+  'slash.todo.desc': 'Checklist item with checkbox',
+  'slash.bullet.label': 'Bullet List',
+  'slash.bullet.desc': 'Unordered list',
+  'slash.ordered.label': 'Numbered List',
+  'slash.ordered.desc': 'Ordered list',
+  'slash.quote.label': 'Quote',
+  'slash.quote.desc': 'Blockquote callout',
+  'slash.divider.label': 'Divider',
+  'slash.divider.desc': 'Horizontal rule separator',
+
+  // Code block & language picker
+  'code.languageAria': 'Code language',
+  'code.copy': 'Copy',
+  'code.copied': 'Copied',
+  'code.delete': 'Delete',
+  'code.deleteTitle': 'Delete code block',
+  'code.filterLanguage': 'Filter language...',
+  'code.noLanguageMatch': 'No match',
+
+  // Link hover card & image bubble
+  'link.open': 'Open',
+  'link.openTitle': 'Open link (Ctrl+Click)',
+  'link.edit': 'Edit',
+  'link.unlink': 'Unlink',
+  'link.save': 'Save',
+  'image.srcPlaceholder': 'Image URL or path',
+  'image.altPlaceholder': 'Alt text',
+  'image.apply': 'Apply',
+  'image.delete': 'Delete Image',
+
+  // Table floating controls
+  'table.addRowBefore': '+Row↑',
+  'table.addRowAfter': '+Row↓',
+  'table.deleteRow': '-Row',
+  'table.addColBefore': '+Col←',
+  'table.addColAfter': '+Col→',
+  'table.deleteCol': '-Col',
+  'table.alignLeft': 'Align L',
+  'table.alignCenter': 'Align C',
+  'table.alignRight': 'Align R',
+  'table.deleteTable': 'Delete Table',
+
+  // Folding
+  'fold.expand': 'Click to expand',
+  'fold.collapse': 'Click to collapse',
+
+  // Host dialogs & notifications
+  'host.insertImage': 'Insert Image',
+  'host.exportPngSaveLabel': 'Export PNG',
+  'host.exportedPng': 'Exported PNG to {file}',
+  'host.openImage': 'Open Image',
+  'host.exportPngNeedEditor': 'Open a document in Surface Markdown before exporting PNG.',
+  'host.exportPngFailed': 'Failed to export PNG: {error}',
+  'host.savePngFailed': 'Failed to save PNG: {error}',
+};

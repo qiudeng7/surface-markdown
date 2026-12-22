@@ -38,7 +38,7 @@ export function buildWebviewHtml(
   ].join('; ');
 
   return `<!DOCTYPE html>
-<html lang="en" data-theme-mode="${config.themeMode}">
+<html lang="${config.locale || 'en'}" data-theme-mode="${config.themeMode}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
