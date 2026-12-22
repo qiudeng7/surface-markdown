@@ -1,0 +1,372 @@
+:root {
+  --sm-bg: var(--vscode-editor-background);
+  --sm-fg: var(--vscode-editor-foreground);
+  --sm-muted-fg: var(--vscode-descriptionForeground, var(--vscode-editor-foreground));
+  --sm-accent: var(--vscode-textLink-foreground, #3794ff);
+  --sm-border: var(--vscode-panel-border, rgba(128, 128, 128, 0.3));
+  --sm-surface: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.1));
+  --sm-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12));
+  --sm-quote-border: var(--vscode-textBlockQuote-border, rgba(128, 128, 128, 0.5));
+  --sm-selection: var(--vscode-editor-selectionBackground, rgba(55, 148, 255, 0.28));
+  --sm-toolbar-bg: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  --sm-toolbar-hover: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.18));
+  --sm-error-bg: var(--vscode-inputValidation-errorBackground, rgba(248, 81, 73, 0.14));
+  --sm-error-fg: var(--vscode-errorForeground, #f48771);
+  --sm-font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --sm-mono-family: var(--vscode-editor-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  --sm-font-size: 15px;
+  --sm-max-width: 860px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--sm-bg);
+  color: var(--sm-fg);
+  font-family: var(--sm-font-family);
+  font-size: var(--sm-font-size);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sm-root {
+  position: relative;
+  min-height: 100vh;
+  background: var(--sm-bg);
+  color: var(--sm-fg);
+  padding: 40px 28px 120px;
+}
+
+.sm-editor {
+  width: 100%;
+  max-width: var(--sm-max-width);
+  margin: 0 auto;
+}
+
+.sm-editor .ProseMirror {
+  outline: none;
+  min-height: calc(100vh - 180px);
+  color: var(--sm-fg);
+  caret-color: var(--sm-accent);
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.sm-editor .ProseMirror ::selection {
+  background: var(--sm-selection);
+}
+
+/* Headings */
+.sm-editor .ProseMirror h1,
+.sm-editor .ProseMirror h2,
+.sm-editor .ProseMirror h3,
+.sm-editor .ProseMirror h4,
+.sm-editor .ProseMirror h5,
+.sm-editor .ProseMirror h6 {
+  margin: 1.4em 0 0.55em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sm-fg);
+}
+
+.sm-editor .ProseMirror h1 {
+  font-size: 1.9em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--sm-border);
+}
+
+.sm-editor .ProseMirror h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--sm-border);
+}
+
+.sm-editor .ProseMirror h3 {
+  font-size: 1.25em;
+}
+
+.sm-editor .ProseMirror h4 {
+  font-size: 1.08em;
+}
+
+.sm-editor .ProseMirror h5 {
+  font-size: 0.96em;
+}
+
+.sm-editor .ProseMirror h6 {
+  font-size: 0.9em;
+  color: var(--sm-muted-fg);
+}
+
+.sm-editor .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+/* Paragraphs & Links */
+.sm-editor .ProseMirror p {
+  margin: 0.65em 0;
+}
+
+.sm-editor .ProseMirror a {
+  color: var(--sm-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: text;
+}
+
+.sm-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--sm-border);
+  margin: 1.6em 0;
+}
+
+/* Blockquote */
+.sm-editor .ProseMirror blockquote {
+  margin: 0.9em 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--sm-quote-border);
+  color: var(--sm-muted-fg);
+}
+
+.sm-editor .ProseMirror blockquote > :first-child {
+  margin-top: 0;
+}
+
+.sm-editor .ProseMirror blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Lists & Task Lists */
+.sm-editor .ProseMirror ul,
+.sm-editor .ProseMirror ol {
+  margin: 0.6em 0;
+  padding-left: 1.6em;
+}
+
+.sm-editor .ProseMirror li {
+  margin: 0.2em 0;
+}
+
+.sm-editor .ProseMirror li > p {
+  margin: 0.25em 0;
+}
+
+.sm-editor .ProseMirror li.sm-task-item {
+  list-style: none;
+  position: relative;
+  margin-left: -1.35em;
+  padding-left: 1.5em;
+}
+
+.sm-editor .ProseMirror li.sm-task-item[data-checked="true"] > p {
+  color: var(--sm-muted-fg);
+  text-decoration: line-through;
+}
+
+.sm-editor .ProseMirror .sm-task-checkbox {
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  margin: 0;
+  accent-color: var(--sm-accent);
+  cursor: pointer;
+}
+
+/* Tables */
+.sm-editor .ProseMirror table {
+  border-collapse: collapse;
+  table-layout: auto;
+  width: 100%;
+  margin: 1em 0;
+  overflow: hidden;
+  border: 1px solid var(--sm-border);
+}
+
+.sm-editor .ProseMirror th,
+.sm-editor .ProseMirror td {
+  position: relative;
+  min-width: 64px;
+  padding: 6px 10px;
+  border: 1px solid var(--sm-border);
+  vertical-align: top;
+}
+
+.sm-editor .ProseMirror th {
+  font-weight: 600;
+  background: var(--sm-surface);
+}
+
+.sm-editor .ProseMirror th > p,
+.sm-editor .ProseMirror td > p {
+  margin: 0;
+}
+
+.sm-editor .ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sm-selection);
+  pointer-events: none;
+}
+
+/* Inline Code */
+.sm-editor .ProseMirror :not(pre) > code {
+  font-family: var(--sm-mono-family);
+  font-size: 0.88em;
+  padding: 0.14em 0.38em;
+  border-radius: 4px;
+  background: var(--sm-code-bg);
+  border: 1px solid var(--sm-border);
+}
+
+/* Code Block Container */
+.sm-editor .ProseMirror pre.sm-code-block,
+.sm-editor .ProseMirror .sm-code-block-wrapper {
+  margin: 1em 0;
+  border-radius: 6px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-code-bg);
+  overflow: hidden;
+}
+
+.sm-editor .ProseMirror pre.sm-code-block {
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--sm-mono-family);
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+
+.sm-editor .ProseMirror pre.sm-code-block > code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+}
+
+/* Frontmatter & Raw HTML */
+.sm-editor .ProseMirror pre.sm-frontmatter,
+.sm-editor .ProseMirror pre.sm-raw-html {
+  position: relative;
+  margin: 0.9em 0;
+  padding: 24px 14px 12px;
+  border-radius: 6px;
+  border: 1px dashed var(--sm-border);
+  background: var(--sm-surface);
+  color: var(--sm-muted-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 0.86em;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.sm-editor .ProseMirror pre.sm-frontmatter::before,
+.sm-editor .ProseMirror pre.sm-raw-html::before {
+  position: absolute;
+  top: 5px;
+  left: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sm-muted-fg);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.sm-editor .ProseMirror pre.sm-frontmatter::before {
+  content: "FRONTMATTER";
+}
+
+.sm-editor .ProseMirror pre.sm-raw-html::before {
+  content: "RAW HTML";
+}
+
+/* Images & Broken Placeholder */
+.sm-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.sm-editor .ProseMirror .sm-image-broken {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px dashed var(--sm-error-fg);
+  background: var(--sm-error-bg);
+  color: var(--sm-error-fg);
+  font-size: 0.85em;
+  font-family: var(--sm-mono-family);
+}
+
+/* Floating Minimal Toolbar */
+.sm-toolbar {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-toolbar-bg);
+  color: var(--sm-muted-fg);
+  font-size: 12px;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+.sm-toolbar:hover,
+.sm-toolbar:focus-within {
+  opacity: 1;
+}
+
+.sm-toolbar-file {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sm-fg);
+  font-weight: 500;
+}
+
+.sm-toolbar-status {
+  color: var(--sm-muted-fg);
+  padding-right: 4px;
+  border-right: 1px solid var(--sm-border);
+}
+
+.sm-toolbar-status[data-dirty="true"] {
+  color: var(--sm-accent);
+}
+
+.sm-toolbar-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--sm-fg);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sm-toolbar-btn:hover {
+  background: var(--sm-toolbar-hover);
+}
