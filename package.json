@@ -2,7 +2,7 @@
   "name": "surface-markdown",
   "displayName": "Surface Markdown",
   "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -56,6 +56,28 @@
       {
         "command": "surfaceMarkdown.exportPng",
         "title": "Surface Markdown: Export as PNG"
+      },
+      {
+        "command": "surfaceMarkdown.find",
+        "title": "Surface Markdown: Find"
+      },
+      {
+        "command": "surfaceMarkdown.replace",
+        "title": "Surface Markdown: Replace"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "surfaceMarkdown.find",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeCustomEditorId == surfaceMarkdown.editor"
+      },
+      {
+        "command": "surfaceMarkdown.replace",
+        "key": "ctrl+h",
+        "mac": "cmd+alt+f",
+        "when": "activeCustomEditorId == surfaceMarkdown.editor"
       }
     ],
     "viewsContainers": {
