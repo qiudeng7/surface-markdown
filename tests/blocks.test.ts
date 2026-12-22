@@ -346,10 +346,14 @@ describe('createCodeBlockNodeView 代码块视图与退出交互', () => {
     attachedOpts!.onChange('const a = 2;');
     expect(view.state.doc.firstChild?.textContent).toBe('const a = 2;');
 
-    // 切换语言下拉框
-    const langSelect = container.querySelector('.sm-code-lang-select') as HTMLSelectElement;
-    langSelect.value = 'python';
-    langSelect.dispatchEvent(new Event('change'));
+    // 打开自定义语言弹出选择器并切换为 python
+    const langBtn = container.querySelector('.sm-code-lang-btn') as HTMLButtonElement;
+    langBtn.click();
+    const pythonOpt = document.querySelector(
+      '.sm-code-lang-option[data-lang="python"]',
+    ) as HTMLButtonElement;
+    expect(pythonOpt).not.toBeNull();
+    pythonOpt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     expect(view.state.doc.firstChild?.attrs.language).toBe('python');
 
     // 在文档末尾的代码块按 ArrowDown 触发 onExitDown，自动在其后插入空段落

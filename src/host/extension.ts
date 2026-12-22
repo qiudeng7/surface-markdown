@@ -1,8 +1,22 @@
 import * as vscode from 'vscode';
 import { SurfaceMarkdownEditorProvider } from './editorProvider';
+import { SurfaceOutlineProvider } from './outlineView';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const provider = new SurfaceMarkdownEditorProvider(context.extensionUri);
+  const outlineProvider = new SurfaceOutlineProvider();
+  const provider = new SurfaceMarkdownEditorProvider(context.extensionUri, outlineProvider);
+
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider('surfaceMarkdown.outline', outlineProvider),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.revealOutlineHeading', (pos: number) => {
+      if (typeof pos === 'number') {
+        provider.revealOutlineHeading(pos);
+      }
+    }),
+  );
 
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(

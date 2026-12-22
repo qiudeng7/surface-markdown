@@ -3,10 +3,10 @@
   --sm-fg: var(--vscode-editor-foreground);
   --sm-muted-fg: var(--vscode-descriptionForeground, var(--vscode-editor-foreground));
   --sm-accent: var(--vscode-textLink-foreground, #3794ff);
-  --sm-border: var(--vscode-panel-border, rgba(128, 128, 128, 0.3));
-  --sm-surface: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.1));
-  --sm-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12));
-  --sm-quote-border: var(--vscode-textBlockQuote-border, rgba(128, 128, 128, 0.5));
+  --sm-border: color-mix(in srgb, var(--sm-fg) 11%, transparent);
+  --sm-surface: color-mix(in srgb, var(--sm-fg) 3%, var(--sm-bg));
+  --sm-code-bg: color-mix(in srgb, var(--sm-fg) 3.5%, var(--sm-bg));
+  --sm-quote-border: color-mix(in srgb, var(--sm-fg) 22%, transparent);
   --sm-selection: var(--vscode-editor-selectionBackground, rgba(55, 148, 255, 0.28));
   --sm-toolbar-bg: var(--vscode-editorWidget-background, var(--vscode-editor-background));
   --sm-toolbar-hover: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.18));
@@ -72,6 +72,7 @@ body {
 .sm-editor .ProseMirror h4,
 .sm-editor .ProseMirror h5,
 .sm-editor .ProseMirror h6 {
+  position: relative;
   margin: 1.4em 0 0.55em;
   font-weight: 600;
   line-height: 1.3;
@@ -131,10 +132,11 @@ body {
 
 /* Blockquote */
 .sm-editor .ProseMirror blockquote {
-  margin: 0.9em 0;
-  padding: 0.2em 0 0.2em 1em;
+  margin: 1em 0;
+  padding: 0.15em 0 0.15em 1.05em;
+  background: transparent;
   border-left: 3px solid var(--sm-quote-border);
-  color: var(--sm-muted-fg);
+  color: color-mix(in srgb, var(--sm-fg) 76%, transparent);
 }
 
 .sm-editor .ProseMirror blockquote > :first-child {
@@ -153,6 +155,7 @@ body {
 }
 
 .sm-editor .ProseMirror li {
+  position: relative;
   margin: 0.2em 0;
 }
 
@@ -239,10 +242,10 @@ body {
 .sm-editor .ProseMirror :not(pre) > code {
   font-family: var(--sm-mono-family);
   font-size: 0.88em;
-  padding: 0.14em 0.38em;
+  padding: 0.14em 0.4em;
   border-radius: 4px;
-  background: var(--sm-code-bg);
-  border: 1px solid var(--sm-border);
+  background: color-mix(in srgb, var(--sm-fg) 6%, transparent);
+  border: none;
 }
 
 /* Code Block Container */
@@ -261,16 +264,18 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 5px 10px 5px 12px;
-  border-bottom: 1px solid var(--sm-border);
-  background: var(--sm-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--sm-fg) 6%, transparent);
+  background: transparent;
   font-family: var(--sm-font-family);
   font-size: 12px;
   color: var(--sm-muted-fg);
   user-select: none;
 }
 
-.sm-code-lang-select {
-  appearance: auto;
+.sm-code-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -280,13 +285,88 @@ body {
   padding: 2px 6px;
   cursor: pointer;
   outline: none;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.sm-code-lang-select:hover,
-.sm-code-lang-select:focus {
+.sm-code-lang-btn:hover,
+.sm-code-lang-btn:focus-visible,
+.sm-code-lang-btn[aria-expanded="true"] {
   border-color: var(--sm-border);
   background: var(--sm-toolbar-hover);
   color: var(--sm-fg);
+}
+
+.sm-code-lang-caret {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.sm-code-lang-popover {
+  position: fixed;
+  z-index: 60;
+  width: 188px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-toolbar-bg);
+  color: var(--sm-fg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-family: var(--sm-font-family);
+}
+
+.sm-code-lang-search {
+  width: 100%;
+  padding: 5px 8px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-bg);
+  color: var(--sm-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 12px;
+  outline: none;
+}
+
+.sm-code-lang-search:focus {
+  border-color: var(--sm-accent);
+}
+
+.sm-code-lang-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sm-code-lang-option {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: transparent;
+  color: var(--sm-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sm-code-lang-option:hover,
+.sm-code-lang-option.is-active {
+  background: var(--sm-toolbar-hover);
+}
+
+.sm-code-lang-option.is-selected {
+  color: var(--sm-accent);
+  font-weight: 600;
+}
+
+.sm-code-lang-empty {
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--sm-muted-fg);
 }
 
 .sm-code-copy-btn {
@@ -322,7 +402,13 @@ body {
   font-size: var(--sm-code-font-size);
   line-height: 1.55;
   tab-size: 2;
-  white-space: pre;
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+.sm-code-static * {
+  white-space: pre !important;
 }
 
 .sm-code-editor-mount {

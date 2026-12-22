@@ -27,7 +27,7 @@ import { parseMarkdownToDoc } from './core/codec';
 import { createEditorCore, type EditorCore } from './core/editorCore';
 import { createIncrementalSerializer } from './core/incrementalCodec';
 import { createContextMenu } from './shell/contextMenu';
-import { createOutlinePanel, type OutlinePanelHandle } from './shell/outline';
+import { extractHeadings } from './shell/outline';
 import { createSearchBar, createSearchPlugin } from './shell/searchBar';
 import { ThemeManager } from './shell/theme';
 
@@ -77,11 +77,37 @@ function bootstrap(): void {
 
   let editorCore: EditorCore | null = null;
   let viewStateStore: ViewStateStore | null = null;
-  let outlinePanel: OutlinePanelHandle | null = null;
   let foldingController: FoldingController | null = null;
   let scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   const getView = () => editorCore?.view ?? null;
+
+  const syncOutlineToHost = (doc: ReturnType<typeof parseMarkdownToDoc>): void => {
+    bridge.send({
+      type: 'outline:update',
+      headings: extractHeadings(doc),
+    });
+  };
+
+  const revealHeadingAt = (pos: number): void => {
+    const view = getView();
+    if (!view) {
+      return;
+    }
+    const maxPos = view.state.doc.content.size;
+    const safePos = Math.min(Math.max(pos + 1, 0), maxPos);
+    const selection = Selection.near(view.state.doc.resolve(safePos));
+    view.dispatch(view.state.tr.setSelection(selection).scrollIntoView());
+    view.focus();
+    try {
+      const domInfo = view.domAtPos(safePos);
+      const el =
+        domInfo.node instanceof HTMLElement ? domInfo.node : domInfo.node.parentElement;
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch {
+      // Ignore fallback scroll error
+    }
+  };
 
   const searchBar = createSearchBar(root, getView);
   const contextMenu = createContextMenu(editorHost, {
@@ -100,7 +126,6 @@ function bootstrap(): void {
       scrollTop: window.scrollY || document.documentElement.scrollTop || 0,
       selectionAnchor: sel?.anchor,
       selectionHead: sel?.head,
-      outlineOpen: outlinePanel?.isOpen(),
       foldedIds: foldingController?.getFoldedIds(),
     });
   };
@@ -124,7 +149,7 @@ function bootstrap(): void {
       }
       const nextDoc = parseMarkdownToDoc(markdown);
       editorCore.replaceDocWithoutHistory(nextDoc);
-      outlinePanel?.update(nextDoc);
+      syncOutlineToHost(nextDoc);
     },
     onSaved: () => {
       editorCore?.markSaved();
@@ -135,10 +160,6 @@ function bootstrap(): void {
     if (editorCore) {
       editorCore.destroy();
       editorCore = null;
-    }
-    if (outlinePanel) {
-      outlinePanel.dispose();
-      outlinePanel = null;
     }
 
     viewStateStore = new ViewStateStore(fileName);
@@ -153,14 +174,6 @@ function bootstrap(): void {
       },
     });
     foldingController = folding.controller;
-
-    outlinePanel = createOutlinePanel(root, {
-      getView,
-      initialOpen: savedState.outlineOpen ?? false,
-      onToggle: (open) => {
-        viewStateStore?.save({ outlineOpen: open });
-      },
-    });
 
     editorCore = createEditorCore({
       mount: editorHost,
@@ -204,13 +217,13 @@ function bootstrap(): void {
         list_item: createTaskItemNodeView(),
       },
       onDocChange: (doc) => {
-        outlinePanel?.update(doc);
+        syncOutlineToHost(doc);
         const markdown = incrementalSerializer.serialize(doc);
         syncController.notifyLocalEdit(markdown);
       },
     });
 
-    outlinePanel.update(initialDoc);
+    syncOutlineToHost(initialDoc);
 
     // Restore persisted cursor & scroll position safely
     if (
@@ -256,6 +269,9 @@ function bootstrap(): void {
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
         break;
+      case 'outline:reveal':
+        revealHeadingAt(message.pos);
+        break;
       default:
         break;
     }
@@ -272,7 +288,6 @@ function bootstrap(): void {
     syncController.flush();
     searchBar.dispose();
     contextMenu.dispose();
-    outlinePanel?.dispose();
     editorCore?.destroy();
     monacoPool.dispose();
     themeManager.dispose();
