@@ -1,0 +1,15 @@
+.git/
+.gitignore
+.worktrees/
+.temp/
+src/
+tests/
+docs/
+scripts/
+node_modules/
+tsconfig*.json
+vite.config.ts
+vitest.config.ts
+pnpm-lock.yaml
+*.map
+*.vsix

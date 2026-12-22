@@ -1,0 +1,456 @@
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import {
+  DEFAULT_EDITOR_CONFIG,
+  type CustomColorOverrides,
+  type EditorConfig,
+  type HostToWebMessage,
+  type ThemeMode,
+  type WebToHostMessage,
+} from '../shared/protocol';
+import { buildWebviewHtml } from './webviewHtml';
+
+interface PanelSession {
+  panel: vscode.WebviewPanel;
+  document: vscode.TextDocument;
+}
+
+const VALID_THEME_MODES = new Set<ThemeMode>(['follow-vscode', 'light', 'dark', 'custom']);
+
+const MIME_TO_EXT: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+  'image/svg+xml': '.svg',
+  'image/bmp': '.bmp',
+  'image/avif': '.avif',
+};
+
+function readEditorConfig(): EditorConfig {
+  const cfg = vscode.workspace.getConfiguration('surfaceMarkdown');
+
+  const rawThemeMode = cfg.get<string>('themeMode', DEFAULT_EDITOR_CONFIG.themeMode);
+  const themeMode: ThemeMode = VALID_THEME_MODES.has(rawThemeMode as ThemeMode)
+    ? (rawThemeMode as ThemeMode)
+    : DEFAULT_EDITOR_CONFIG.themeMode;
+
+  const rawCustomColors = cfg.get<Record<string, unknown>>('customColors', {});
+  const customColors: CustomColorOverrides = {};
+  if (typeof rawCustomColors?.background === 'string' && rawCustomColors.background.trim()) {
+    customColors.background = rawCustomColors.background.trim();
+  }
+  if (typeof rawCustomColors?.foreground === 'string' && rawCustomColors.foreground.trim()) {
+    customColors.foreground = rawCustomColors.foreground.trim();
+  }
+  if (typeof rawCustomColors?.accent === 'string' && rawCustomColors.accent.trim()) {
+    customColors.accent = rawCustomColors.accent.trim();
+  }
+
+  const fontFamily = cfg.get<string>('fontFamily', DEFAULT_EDITOR_CONFIG.fontFamily);
+  const fontSize = cfg.get<number>('fontSize', DEFAULT_EDITOR_CONFIG.fontSize);
+  const maxWidth = cfg.get<number>('maxWidth', DEFAULT_EDITOR_CONFIG.maxWidth);
+  const imageDir = cfg.get<string>('imageDir', DEFAULT_EDITOR_CONFIG.imageDir);
+
+  return {
+    themeMode,
+    customColors,
+    fontFamily: typeof fontFamily === 'string' ? fontFamily : DEFAULT_EDITOR_CONFIG.fontFamily,
+    fontSize: typeof fontSize === 'number' && Number.isFinite(fontSize) && fontSize > 0
+      ? fontSize
+      : DEFAULT_EDITOR_CONFIG.fontSize,
+    maxWidth: typeof maxWidth === 'number' && Number.isFinite(maxWidth) && maxWidth >= 0
+      ? maxWidth
+      : DEFAULT_EDITOR_CONFIG.maxWidth,
+    imageDir: typeof imageDir === 'string' && imageDir.trim()
+      ? imageDir.trim()
+      : DEFAULT_EDITOR_CONFIG.imageDir,
+  };
+}
+
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function buildLocalResourceRoots(extensionUri: vscode.Uri, documentUri: vscode.Uri): vscode.Uri[] {
+  const roots: vscode.Uri[] = [extensionUri, vscode.Uri.joinPath(documentUri, '..')];
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  for (const folder of folders) {
+    roots.push(folder.uri);
+  }
+
+  const seen = new Set<string>();
+  return roots.filter((uri) => {
+    const key = uri.toString();
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+function sanitizeImageFileName(rawFileName: string, mimeType: string): string {
+  const base = path.basename(rawFileName || '').trim();
+  const extFromName = path.extname(base);
+  const stemFromName = extFromName ? base.slice(0, -extFromName.length) : base;
+  const cleanStem = stemFromName.replace(/[^a-zA-Z0-9._-]/g, '_') || `image-${Date.now()}`;
+  const cleanExt = extFromName.replace(/[^a-zA-Z0-9.]/g, '') || MIME_TO_EXT[mimeType] || '.png';
+  return `${cleanStem}${cleanExt}`;
+}
+
+async function fileExists(uri: vscode.Uri): Promise<boolean> {
+  try {
+    await vscode.workspace.fs.stat(uri);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function allocateUniqueFileName(dirUri: vscode.Uri, desiredName: string): Promise<string> {
+  if (!(await fileExists(vscode.Uri.joinPath(dirUri, desiredName)))) {
+    return desiredName;
+  }
+  const ext = path.extname(desiredName);
+  const stem = ext ? desiredName.slice(0, -ext.length) : desiredName;
+  const stamp = Date.now();
+  let candidate = `${stem}-${stamp}${ext}`;
+  let counter = 1;
+  while (await fileExists(vscode.Uri.joinPath(dirUri, candidate))) {
+    candidate = `${stem}-${stamp}-${counter}${ext}`;
+    counter += 1;
+  }
+  return candidate;
+}
+
+export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorProvider {
+  public static readonly viewType = 'surfaceMarkdown.editor';
+
+  private readonly sessions = new Map<vscode.WebviewPanel, PanelSession>();
+  private activePanel: vscode.WebviewPanel | undefined;
+
+  constructor(private readonly extensionUri: vscode.Uri) {}
+
+  public async resolveCustomTextEditor(
+    document: vscode.TextDocument,
+    webviewPanel: vscode.WebviewPanel,
+    _token: vscode.CancellationToken,
+  ): Promise<void> {
+    const webview = webviewPanel.webview;
+    webview.options = {
+      enableScripts: true,
+      localResourceRoots: buildLocalResourceRoots(this.extensionUri, document.uri),
+    };
+
+    const session: PanelSession = { panel: webviewPanel, document };
+    this.sessions.set(webviewPanel, session);
+    if (webviewPanel.active) {
+      this.activePanel = webviewPanel;
+    }
+
+    let rev = 0;
+    let lastAppliedMarkdown: string | null = document.getText();
+    let isApplyingEdit = false;
+
+    const postMessage = (message: HostToWebMessage): void => {
+      void webview.postMessage(message);
+    };
+
+    const renderHtml = (): void => {
+      webview.html = buildWebviewHtml(webview, this.extensionUri, readEditorConfig());
+    };
+
+    renderHtml();
+
+    const disposables: vscode.Disposable[] = [];
+
+    disposables.push(
+      webviewPanel.onDidChangeViewState((event) => {
+        if (event.webviewPanel.active) {
+          this.activePanel = event.webviewPanel;
+        } else if (this.activePanel === event.webviewPanel) {
+          this.activePanel = undefined;
+        }
+      }),
+    );
+
+    disposables.push(
+      vscode.workspace.onDidChangeConfiguration((event) => {
+        if (event.affectsConfiguration('surfaceMarkdown')) {
+          postMessage({
+            type: 'config:update',
+            config: readEditorConfig(),
+          });
+        }
+      }),
+    );
+
+    disposables.push(
+      vscode.workspace.onDidChangeTextDocument((event) => {
+        if (event.document.uri.toString() !== document.uri.toString()) {
+          return;
+        }
+        if (event.contentChanges.length === 0) {
+          return;
+        }
+        const latestMarkdown = event.document.getText();
+        if (isApplyingEdit || latestMarkdown === lastAppliedMarkdown) {
+          return;
+        }
+        lastAppliedMarkdown = latestMarkdown;
+        rev += 1;
+        postMessage({
+          type: 'doc:externalUpdate',
+          markdown: latestMarkdown,
+          rev,
+        });
+      }),
+    );
+
+    disposables.push(
+      vscode.workspace.onDidSaveTextDocument((savedDocument) => {
+        if (savedDocument.uri.toString() !== document.uri.toString()) {
+          return;
+        }
+        postMessage({
+          type: 'doc:saved',
+          rev,
+        });
+      }),
+    );
+
+    disposables.push(
+      webview.onDidReceiveMessage(async (rawMessage: unknown) => {
+        if (!rawMessage || typeof rawMessage !== 'object' || !('type' in rawMessage)) {
+          return;
+        }
+        const message = rawMessage as WebToHostMessage;
+
+        switch (message.type) {
+          case 'webview:ready': {
+            const markdown = document.getText();
+            lastAppliedMarkdown = markdown;
+            postMessage({
+              type: 'doc:init',
+              markdown,
+              rev,
+              config: readEditorConfig(),
+              fileName: path.basename(document.fileName),
+            });
+            break;
+          }
+
+          case 'doc:edit': {
+            const currentText = document.getText();
+            if (message.markdown === currentText) {
+              lastAppliedMarkdown = message.markdown;
+              rev = Math.max(rev, message.rev);
+              break;
+            }
+
+            lastAppliedMarkdown = message.markdown;
+            rev = Math.max(rev + 1, message.rev);
+
+            const fullRange = new vscode.Range(
+              document.positionAt(0),
+              document.positionAt(currentText.length),
+            );
+            const edit = new vscode.WorkspaceEdit();
+            edit.replace(document.uri, fullRange, message.markdown);
+
+            isApplyingEdit = true;
+            try {
+              await vscode.workspace.applyEdit(edit);
+            } finally {
+              isApplyingEdit = false;
+            }
+            break;
+          }
+
+          case 'asset:resolve': {
+            const resolved = this.resolveAssetUri(webview, document.uri, message.src);
+            postMessage({
+              type: 'asset:resolved',
+              requestId: message.requestId,
+              src: message.src,
+              webviewUri: resolved,
+            });
+            break;
+          }
+
+          case 'asset:save': {
+            try {
+              const saved = await this.saveAsset(
+                webview,
+                document.uri,
+                message.fileName,
+                message.mimeType,
+                message.base64Data,
+              );
+              postMessage({
+                type: 'asset:saved',
+                requestId: message.requestId,
+                relativePath: saved.relativePath,
+                webviewUri: saved.webviewUri,
+              });
+            } catch (error) {
+              postMessage({
+                type: 'asset:saved',
+                requestId: message.requestId,
+                relativePath: null,
+                webviewUri: null,
+                error: error instanceof Error ? error.message : String(error),
+              });
+            }
+            break;
+          }
+
+          case 'link:open': {
+            await this.openLink(document.uri, message.href);
+            break;
+          }
+
+          case 'view:switchSource': {
+            await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default');
+            break;
+          }
+
+          case 'view:reload': {
+            renderHtml();
+            break;
+          }
+        }
+      }),
+    );
+
+    webviewPanel.onDidDispose(() => {
+      this.sessions.delete(webviewPanel);
+      if (this.activePanel === webviewPanel) {
+        this.activePanel = undefined;
+      }
+      for (const disposable of disposables) {
+        disposable.dispose();
+      }
+    });
+  }
+
+  public reloadActiveWebview(): void {
+    const session = this.getActiveSession();
+    if (!session) {
+      return;
+    }
+    session.panel.webview.html = buildWebviewHtml(
+      session.panel.webview,
+      this.extensionUri,
+      readEditorConfig(),
+    );
+  }
+
+  public async switchActiveToSource(): Promise<void> {
+    const session = this.getActiveSession();
+    if (!session) {
+      return;
+    }
+    await vscode.commands.executeCommand('vscode.openWith', session.document.uri, 'default');
+  }
+
+  private getActiveSession(): PanelSession | undefined {
+    if (this.activePanel) {
+      const active = this.sessions.get(this.activePanel);
+      if (active) {
+        return active;
+      }
+    }
+    for (const session of this.sessions.values()) {
+      if (session.panel.active) {
+        this.activePanel = session.panel;
+        return session;
+      }
+    }
+    return undefined;
+  }
+
+  private resolveAssetUri(
+    webview: vscode.Webview,
+    documentUri: vscode.Uri,
+    rawSrc: string,
+  ): string | null {
+    const trimmed = rawSrc.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (/^(https?:|data:|blob:)/i.test(trimmed)) {
+      return trimmed;
+    }
+
+    const withoutQuery = trimmed.split(/[?#]/, 1)[0];
+    const decoded = safeDecodeURIComponent(withoutQuery);
+    if (!decoded) {
+      return null;
+    }
+
+    const docDirUri = vscode.Uri.joinPath(documentUri, '..');
+    const targetUri = path.isAbsolute(decoded)
+      ? vscode.Uri.file(decoded)
+      : vscode.Uri.joinPath(docDirUri, decoded);
+
+    return webview.asWebviewUri(targetUri).toString();
+  }
+
+  private async saveAsset(
+    webview: vscode.Webview,
+    documentUri: vscode.Uri,
+    rawFileName: string,
+    mimeType: string,
+    base64Data: string,
+  ): Promise<{ relativePath: string; webviewUri: string }> {
+    const config = readEditorConfig();
+    const imageDir = config.imageDir.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '') || 'images';
+    const docDirUri = vscode.Uri.joinPath(documentUri, '..');
+    const targetDirUri = vscode.Uri.joinPath(docDirUri, imageDir);
+
+    await vscode.workspace.fs.createDirectory(targetDirUri);
+
+    const sanitizedName = sanitizeImageFileName(rawFileName, mimeType);
+    const uniqueName = await allocateUniqueFileName(targetDirUri, sanitizedName);
+    const targetFileUri = vscode.Uri.joinPath(targetDirUri, uniqueName);
+
+    const payload = base64Data.includes(',') ? base64Data.slice(base64Data.indexOf(',') + 1) : base64Data;
+    const bytes = Buffer.from(payload, 'base64');
+    await vscode.workspace.fs.writeFile(targetFileUri, bytes);
+
+    const relativePath = path.posix.join(imageDir, uniqueName);
+    const webviewUri = webview.asWebviewUri(targetFileUri).toString();
+    return { relativePath, webviewUri };
+  }
+
+  private async openLink(documentUri: vscode.Uri, rawHref: string): Promise<void> {
+    const href = rawHref.trim();
+    if (!href || href.startsWith('#')) {
+      return;
+    }
+
+    if (/^(https?:|mailto:)/i.test(href)) {
+      await vscode.env.openExternal(vscode.Uri.parse(href));
+      return;
+    }
+
+    const withoutQuery = href.split(/[?#]/, 1)[0];
+    const decoded = safeDecodeURIComponent(withoutQuery);
+    if (!decoded) {
+      return;
+    }
+
+    const docDirUri = vscode.Uri.joinPath(documentUri, '..');
+    const targetUri = path.isAbsolute(decoded)
+      ? vscode.Uri.file(decoded)
+      : vscode.Uri.joinPath(docDirUri, decoded);
+
+    await vscode.commands.executeCommand('vscode.open', targetUri);
+  }
+}
