@@ -360,6 +360,67 @@ function mergeAdjacentPhrasing(items: PhrasingContent[]): PhrasingContent[] {
   return merged;
 }
 
+const UNICODE_PUNCT_OR_SYMBOL = /[\p{P}\p{S}]/u;
+const WORD_LIKE_CHAR = /[^\s\p{P}\p{S}]/u;
+
+function extractPhrasingText(node: PhrasingContent): string {
+  if ('value' in node && typeof node.value === 'string') {
+    return node.value;
+  }
+  if ('children' in node && Array.isArray(node.children)) {
+    return node.children.map((child) => extractPhrasingText(child as PhrasingContent)).join('');
+  }
+  return '';
+}
+
+function isEmphasisLike(node: PhrasingContent): boolean {
+  return node.type === 'strong' || node.type === 'emphasis' || node.type === 'delete';
+}
+
+function padCjkEmphasisBoundaries(items: PhrasingContent[]): PhrasingContent[] {
+  const result = items.map((item) => {
+    if ('children' in item && Array.isArray(item.children)) {
+      return {
+        ...item,
+        children: padCjkEmphasisBoundaries(item.children as PhrasingContent[]),
+      } as PhrasingContent;
+    }
+    return item.type === 'text' ? { ...item } : item;
+  });
+
+  for (let i = 0; i < result.length; i += 1) {
+    const curr = result[i];
+    if (!isEmphasisLike(curr)) {
+      continue;
+    }
+    const innerText = extractPhrasingText(curr);
+    if (!innerText) {
+      continue;
+    }
+
+    const firstChar = Array.from(innerText)[0] ?? '';
+    const lastChar = Array.from(innerText).at(-1) ?? '';
+
+    const prev = result[i - 1];
+    if (prev && prev.type === 'text' && prev.value.length > 0 && UNICODE_PUNCT_OR_SYMBOL.test(firstChar)) {
+      const prevLast = Array.from(prev.value).at(-1) ?? '';
+      if (WORD_LIKE_CHAR.test(prevLast)) {
+        prev.value = `${prev.value} `;
+      }
+    }
+
+    const next = result[i + 1];
+    if (next && next.type === 'text' && next.value.length > 0 && UNICODE_PUNCT_OR_SYMBOL.test(lastChar)) {
+      const nextFirst = Array.from(next.value)[0] ?? '';
+      if (WORD_LIKE_CHAR.test(nextFirst)) {
+        next.value = ` ${next.value}`;
+      }
+    }
+  }
+
+  return result;
+}
+
 function serializeInlineContent(parent: ProseMirrorNode): PhrasingContent[] {
   const raw: PhrasingContent[] = [];
 
@@ -394,7 +455,7 @@ function serializeInlineContent(parent: ProseMirrorNode): PhrasingContent[] {
     }
   });
 
-  return mergeAdjacentPhrasing(raw);
+  return padCjkEmphasisBoundaries(mergeAdjacentPhrasing(raw));
 }
 
 function toValidAlign(value: unknown): AlignType {
