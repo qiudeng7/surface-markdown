@@ -213,3 +213,83 @@
   background: var(--sm-error-bg, var(--vscode-inputValidation-errorBackground));
   color: var(--sm-error-fg, var(--vscode-errorForeground));
 }
+
+/* Link Hover Card (minimal capsule, hover-only) */
+.sm-link-hover-card {
+  position: absolute;
+  z-index: 45;
+  max-width: 380px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-toolbar-bg);
+  color: var(--sm-fg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  font-family: var(--sm-font-family);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.sm-link-hover-row,
+.sm-link-hover-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sm-link-hover-url {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
+  color: var(--sm-muted-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 11.5px;
+}
+
+.sm-link-hover-input {
+  width: 220px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-bg);
+  color: var(--sm-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.sm-link-hover-input:focus {
+  border-color: var(--sm-accent);
+}
+
+.sm-link-hover-input.is-invalid {
+  border-color: var(--sm-error-fg);
+}
+
+.sm-link-hover-btn {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: transparent;
+  color: var(--sm-fg);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sm-link-hover-btn:hover {
+  background: var(--sm-toolbar-hover);
+}
+
+.sm-link-hover-btn.is-primary {
+  color: var(--sm-accent);
+  font-weight: 500;
+}
+
+.sm-link-hover-btn.is-danger:hover {
+  background: var(--sm-error-bg);
+  color: var(--sm-error-fg);
+}

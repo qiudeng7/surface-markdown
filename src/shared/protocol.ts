@@ -68,6 +68,9 @@ export type HostToWebMessage =
   | {
       type: 'outline:reveal';
       pos: number;
+    }
+  | {
+      type: 'export:png';
     };
 
 export type WebToHostMessage =
@@ -104,4 +107,10 @@ export type WebToHostMessage =
   | {
       type: 'outline:update';
       headings: OutlineHeadingPayload[];
+    }
+  | {
+      type: 'export:pngResult';
+      base64Data: string | null;
+      suggestedName?: string;
+      error?: string;
     };

@@ -2,8 +2,27 @@ import { Fragment, Slice, type Node as ProseMirrorNode } from 'prosemirror-model
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { parseMarkdownToDoc, serializeDocToMarkdown } from '../core/codec';
-import { sanitizeHtml } from '../core/sanitizer';
+import { isSafeHref, sanitizeHtml } from '../core/sanitizer';
 import { markdownSchema } from '../core/schema';
+
+export function extractSingleUrl(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed || /\s/.test(trimmed)) {
+    return null;
+  }
+  if (!/^https?:\/\/[^\s]+$/i.test(trimmed)) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && isSafeHref(trimmed)) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export interface SavedImageResult {
   relativePath: string;
@@ -171,6 +190,22 @@ export function createClipboardPlugin(options: ClipboardPluginOptions = {}): Plu
         // Inside code blocks / frontmatter / raw_html, let ProseMirror paste plain text verbatim
         if (view.state.selection.$from.parent.type.spec.code) {
           return false;
+        }
+
+        // When text is selected and pasted content is a single URL, turn the selection into a link
+        if (!view.state.selection.empty && text) {
+          const pastedUrl = extractSingleUrl(text);
+          const linkMark = markdownSchema.marks.link;
+          if (pastedUrl && linkMark) {
+            const { from, to } = view.state.selection;
+            event.preventDefault();
+            const tr = view.state.tr
+              .removeMark(from, to, linkMark)
+              .addMark(from, to, linkMark.create({ href: pastedUrl }))
+              .scrollIntoView();
+            view.dispatch(tr);
+            return true;
+          }
         }
 
         if (!html && text && looksLikeMarkdown(text)) {

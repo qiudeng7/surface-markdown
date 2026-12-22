@@ -168,9 +168,10 @@ export function createLinkClickPlugin(onOpenLink: (href: string) => void): Plugi
           }
 
           event.preventDefault();
+          event.stopPropagation();
 
           if (!event.ctrlKey && !event.metaKey) {
-            return false;
+            return true;
           }
 
           const href = anchor.getAttribute('href')?.trim() || '';

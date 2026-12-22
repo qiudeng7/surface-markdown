@@ -5,6 +5,7 @@ import { sanitizeHref } from '../core/sanitizer';
 
 export interface InlineBubbleOptions {
   onOpenLink: (href: string) => void;
+  enableLinks?: boolean;
 }
 
 interface LinkTarget {
@@ -403,7 +404,9 @@ export function createInlineBubblePlugin(
       editorView.dom.addEventListener('keydown', handleEditorKeyDown);
 
       const sync = (view: EditorView) => {
-        const target = detectBubbleTarget(view.state);
+        const rawTarget = detectBubbleTarget(view.state);
+        const target =
+          rawTarget && rawTarget.kind === 'link' && options.enableLinks === false ? null : rawTarget;
         activeTarget = target;
 
         if (!target) {

@@ -15,6 +15,7 @@ import { createWordSegmentPlugin } from './behavior/wordSegment';
 import { createCodeBlockNodeView } from './blocks/codeBlockView';
 import { createFoldingPlugin, type FoldingController } from './blocks/folding';
 import { createInlineBubblePlugin } from './blocks/inlineBubble';
+import { createLinkHoverCardPlugin } from './blocks/linkHoverCard';
 import { createImageNodeView, createLinkClickPlugin } from './blocks/mediaLink';
 import { MonacoCodePool } from './blocks/monacoPool';
 import { createTableControlsPlugin } from './blocks/tableControls';
@@ -26,6 +27,7 @@ import { ViewStateStore } from './bridge/viewState';
 import { parseMarkdownToDoc } from './core/codec';
 import { createEditorCore, type EditorCore } from './core/editorCore';
 import { createIncrementalSerializer } from './core/incrementalCodec';
+import { exportEditorToPngBase64 } from './export/exportPng';
 import { createContextMenu } from './shell/contextMenu';
 import { extractHeadings } from './shell/outline';
 import { createSearchBar, createSearchPlugin } from './shell/searchBar';
@@ -110,6 +112,7 @@ function bootstrap(): void {
   let viewStateStore: ViewStateStore | null = null;
   let foldingController: FoldingController | null = null;
   let scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  let currentFileName = 'document.md';
 
   const getView = () => editorCore?.view ?? null;
 
@@ -216,6 +219,10 @@ function bootstrap(): void {
         createTableControlsPlugin(root),
         createInlineBubblePlugin(root, {
           onOpenLink: (href) => bridge.send({ type: 'link:open', href }),
+          enableLinks: false,
+        }),
+        createLinkHoverCardPlugin(root, {
+          onOpenLink: (href) => bridge.send({ type: 'link:open', href }),
         }),
         createWordSegmentPlugin(),
         createVSCodeKeymapPlugin(),
@@ -285,6 +292,7 @@ function bootstrap(): void {
   const handleHostMessage = (message: HostToWebMessage): void => {
     switch (message.type) {
       case 'doc:init':
+        currentFileName = message.fileName || 'document.md';
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
         syncController.init(message.markdown, message.rev);
@@ -303,6 +311,26 @@ function bootstrap(): void {
       case 'outline:reveal':
         revealHeadingAt(message.pos);
         break;
+      case 'export:png': {
+        const stem = currentFileName.replace(/\.[^.]+$/, '') || 'document';
+        void exportEditorToPngBase64(editorHost)
+          .then((base64Data) => {
+            bridge.send({
+              type: 'export:pngResult',
+              base64Data,
+              suggestedName: `${stem}.png`,
+            });
+          })
+          .catch((error) => {
+            bridge.send({
+              type: 'export:pngResult',
+              base64Data: null,
+              suggestedName: `${stem}.png`,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          });
+        break;
+      }
       default:
         break;
     }
