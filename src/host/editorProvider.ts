@@ -16,6 +16,7 @@ import {
 } from '../shared/protocol';
 import type { SurfaceOutlineProvider } from './outlineView';
 import { saveExportedPng } from './exportHandler';
+import { pickImageAsset } from './assetPicker';
 import { buildWebviewHtml } from './webviewHtml';
 
 interface PanelSession {
@@ -407,6 +408,17 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
                 error: error instanceof Error ? error.message : String(error),
               });
             }
+            break;
+          }
+
+          case 'asset:pick': {
+            const picked = await pickImageAsset(webview, document.uri);
+            postMessage({
+              type: 'asset:picked',
+              requestId: message.requestId,
+              relativePath: picked.relativePath,
+              webviewUri: picked.webviewUri,
+            });
             break;
           }
 

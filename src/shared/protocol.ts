@@ -94,6 +94,12 @@ export type HostToWebMessage =
       error?: string;
     }
   | {
+      type: 'asset:picked';
+      requestId: string;
+      relativePath: string | null;
+      webviewUri: string | null;
+    }
+  | {
       type: 'outline:reveal';
       pos: number;
     }
@@ -121,6 +127,10 @@ export type WebToHostMessage =
       fileName: string;
       mimeType: string;
       base64Data: string;
+    }
+  | {
+      type: 'asset:pick';
+      requestId: string;
     }
   | {
       type: 'link:open';

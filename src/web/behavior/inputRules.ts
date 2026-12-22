@@ -6,6 +6,7 @@ import {
 } from 'prosemirror-inputrules';
 import type { MarkType } from 'prosemirror-model';
 import { Plugin, Selection } from 'prosemirror-state';
+import { sanitizeHref } from '../core/sanitizer';
 import { markdownSchema } from '../core/schema';
 
 function createHeadingRule(): InputRule {
@@ -111,6 +112,42 @@ function createInlineMarkRule(regex: RegExp, markType: MarkType): InputRule {
   });
 }
 
+function createImageInputRule(): InputRule {
+  return new InputRule(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/, (state, match, start, end) => {
+    if (state.selection.$from.parent.type.spec.code) {
+      return null;
+    }
+    const alt = match[1] ?? '';
+    const src = match[2]?.trim() ?? '';
+    const title = match[3] ?? null;
+    if (!src) {
+      return null;
+    }
+    const imageNode = markdownSchema.nodes.image.create({ src, alt, title });
+    return state.tr.replaceWith(start, end, imageNode);
+  });
+}
+
+function createLinkInputRule(): InputRule {
+  return new InputRule(/(^|[^!])\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/, (state, match, start, end) => {
+    if (state.selection.$from.parent.type.spec.code) {
+      return null;
+    }
+    const prefixLen = match[1]?.length ?? 0;
+    const text = match[2];
+    const rawHref = match[3]?.trim() ?? '';
+    const title = match[4] ?? null;
+    const safeHref = sanitizeHref(rawHref);
+    if (!text || !safeHref) {
+      return null;
+    }
+    const linkMark = markdownSchema.marks.link.create({ href: safeHref, title });
+    const tr = state.tr.replaceWith(start + prefixLen, end, markdownSchema.text(text, [linkMark]));
+    tr.removeStoredMark(markdownSchema.marks.link);
+    return tr;
+  });
+}
+
 export function createMarkdownInputRulesPlugin(): Plugin {
   const rules: InputRule[] = [
     createHeadingRule(),
@@ -120,6 +157,8 @@ export function createMarkdownInputRulesPlugin(): Plugin {
     createBlockquoteRule(),
     createHorizontalRule(),
     createCodeBlockRule(),
+    createImageInputRule(),
+    createLinkInputRule(),
     // Inline rules: **bold** must precede *italic*
     createInlineMarkRule(/(^|[^*])\*\*([^*\n]+)\*\*$/, markdownSchema.marks.strong),
     createInlineMarkRule(/(^|[^*])\*([^*\n]+)\*$/, markdownSchema.marks.em),

@@ -4,6 +4,7 @@ import 'prosemirror-tables/style/tables.css';
 import './shell/styles.css';
 import './shell/v2-shell.css';
 import './shell/customCaret.css';
+import './shell/slashMenu.css';
 import './blocks/v2-blocks.css';
 
 import { Selection, TextSelection } from 'prosemirror-state';
@@ -38,6 +39,7 @@ import { createContextMenu } from './shell/contextMenu';
 import { createCustomCaretPlugin, type CustomCaretHandle } from './shell/customCaret';
 import { extractHeadings } from './shell/outline';
 import { createSearchBar, createSearchPlugin } from './shell/searchBar';
+import { createSlashMenuPlugin } from './shell/slashMenu';
 import { ThemeManager } from './shell/theme';
 
 function fileToBase64(file: File): Promise<string> {
@@ -140,13 +142,23 @@ function bootstrap(): void {
     const maxPos = view.state.doc.content.size;
     const safePos = Math.min(Math.max(pos + 1, 0), maxPos);
     const selection = Selection.near(view.state.doc.resolve(safePos));
-    view.dispatch(view.state.tr.setSelection(selection).scrollIntoView());
+    view.dispatch(view.state.tr.setSelection(selection));
     view.focus();
     try {
       const domInfo = view.domAtPos(safePos);
-      const el =
+      const rawEl =
         domInfo.node instanceof HTMLElement ? domInfo.node : domInfo.node.parentElement;
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const headingEl = rawEl?.closest('h1, h2, h3, h4, h5, h6') as HTMLElement | null;
+      const targetEl = headingEl ?? rawEl;
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+        targetEl.classList.remove('sm-heading-flash');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('sm-heading-flash');
+        setTimeout(() => {
+          targetEl.classList.remove('sm-heading-flash');
+        }, 1250);
+      }
     } catch {
       // Ignore fallback scroll error
     }
@@ -226,6 +238,9 @@ function bootstrap(): void {
         createSearchPlugin(),
         folding.plugin,
         customCaret.plugin,
+        createSlashMenuPlugin(root, {
+          pickImage: () => bridge.pickAsset(),
+        }),
         ...createTablePlugins(),
         createTableControlsPlugin(root),
         createInlineBubblePlugin(root, {

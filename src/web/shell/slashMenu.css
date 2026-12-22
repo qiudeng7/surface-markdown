@@ -1,0 +1,71 @@
+/* Slash Command Menu */
+.sm-slash-menu {
+  position: absolute;
+  z-index: 50;
+  width: 248px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-toolbar-bg);
+  color: var(--sm-fg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-family: var(--sm-font-family);
+}
+
+.sm-slash-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sm-fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sm-slash-item:hover,
+.sm-slash-item.is-active {
+  background: var(--sm-toolbar-hover);
+}
+
+.sm-slash-badge {
+  flex: 0 0 30px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-surface);
+  color: var(--sm-muted-fg);
+  font-family: var(--sm-mono-family);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sm-slash-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sm-slash-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--sm-fg);
+}
+
+.sm-slash-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--sm-muted-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
