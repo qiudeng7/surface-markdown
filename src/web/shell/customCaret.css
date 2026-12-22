@@ -13,9 +13,9 @@
   left: 0;
   z-index: 25;
   pointer-events: none;
-  width: var(--sm-caret-width, 2px);
+  width: var(--sm-caret-width, 1.5px);
   background-color: var(--vscode-editorCursor-foreground, var(--sm-fg));
-  border-radius: 1px;
+  border-radius: 0;
   will-change: transform, opacity;
 }
 

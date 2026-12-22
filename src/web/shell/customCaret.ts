@@ -9,14 +9,17 @@ export interface CustomCaretHandle {
   updateConfig(config: CursorConfig): void;
 }
 
-export function resolveCaretWidthPx(config: CursorConfig): number {
+export function resolveCaretWidthPx(config: CursorConfig, devicePixelRatio = 1): number {
+  const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   if (config.style === 'line-thin') {
-    return 1;
+    return Number((1 / dpr).toFixed(2));
   }
   if (config.width > 0) {
     return Math.min(Math.max(Math.round(config.width), 1), 12);
   }
-  return 2;
+  // Match VSCode Monaco viewCursor.js: computeScreenAwareSize(window, 2)
+  // 2 physical pixels on HiDPI screens (e.g. ~1px on 2x, ~1.33px on 1.5x, 2px on 1x)
+  return Number(Math.max(1, 2 / dpr).toFixed(2));
 }
 
 export function createCustomCaretPlugin(
@@ -32,7 +35,8 @@ export function createCustomCaretPlugin(
     el.dataset.style = cfg.style;
     el.dataset.blinking = cfg.blinking;
     el.dataset.smooth = cfg.smoothCaretAnimation === 'off' ? 'false' : 'true';
-    el.style.setProperty('--sm-caret-width', `${resolveCaretWidthPx(cfg)}px`);
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    el.style.setProperty('--sm-caret-width', `${resolveCaretWidthPx(cfg, dpr)}px`);
   };
 
   const plugin = new Plugin({

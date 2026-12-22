@@ -12,8 +12,17 @@ describe('customCaret 跟随 VSCode 光标设置', () => {
         style: 'line',
         blinking: 'blink',
         smoothCaretAnimation: 'off',
-      }),
+      }, 1),
     ).toBe(2);
+
+    expect(
+      resolveCaretWidthPx({
+        width: 0,
+        style: 'line',
+        blinking: 'blink',
+        smoothCaretAnimation: 'off',
+      }, 2),
+    ).toBe(1);
 
     expect(
       resolveCaretWidthPx({
@@ -21,7 +30,7 @@ describe('customCaret 跟随 VSCode 光标设置', () => {
         style: 'line',
         blinking: 'smooth',
         smoothCaretAnimation: 'on',
-      }),
+      }, 2),
     ).toBe(3);
 
     expect(
@@ -30,7 +39,7 @@ describe('customCaret 跟随 VSCode 光标设置', () => {
         style: 'line-thin',
         blinking: 'solid',
         smoothCaretAnimation: 'off',
-      }),
+      }, 1),
     ).toBe(1);
   });
 
