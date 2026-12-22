@@ -109,6 +109,10 @@ export type HostToWebMessage =
   | {
       type: 'search:open';
       withReplace?: boolean;
+    }
+  | {
+      type: 'clipboard:pastePlain';
+      text: string;
     };
 
 export type WebToHostMessage =

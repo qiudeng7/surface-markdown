@@ -16,7 +16,7 @@ import {
 } from '../shared/protocol';
 import { createAutoPairPlugin } from './behavior/autoPair';
 import { attachBlankAreaSelect } from './behavior/blankAreaSelect';
-import { createClipboardPlugin } from './behavior/clipboard';
+import { createClipboardPlugin, insertPlainText } from './behavior/clipboard';
 import { createMarkdownInputRulesPlugin } from './behavior/inputRules';
 import { createVSCodeKeymapPlugin } from './behavior/keymap';
 import { createWordSegmentPlugin } from './behavior/wordSegment';
@@ -316,6 +316,14 @@ function bootstrap(): void {
       case 'search:open':
         searchBar.open(Boolean(message.withReplace));
         break;
+      case 'clipboard:pastePlain': {
+        const view = getView();
+        if (view) {
+          insertPlainText(view, message.text);
+          view.focus();
+        }
+        break;
+      }
       case 'export:png': {
         const stem = currentFileName.replace(/\.[^.]+$/, '') || 'document';
         void exportEditorToPngBase64(editorHost)

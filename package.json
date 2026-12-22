@@ -2,7 +2,7 @@
   "name": "surface-markdown",
   "displayName": "Surface Markdown",
   "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -64,6 +64,10 @@
       {
         "command": "surfaceMarkdown.replace",
         "title": "Surface Markdown: Replace"
+      },
+      {
+        "command": "surfaceMarkdown.pastePlainText",
+        "title": "Surface Markdown: Paste as Plain Text"
       }
     ],
     "keybindings": [
@@ -77,6 +81,12 @@
         "command": "surfaceMarkdown.replace",
         "key": "ctrl+h",
         "mac": "cmd+alt+f",
+        "when": "activeCustomEditorId == surfaceMarkdown.editor"
+      },
+      {
+        "command": "surfaceMarkdown.pastePlainText",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
         "when": "activeCustomEditorId == surfaceMarkdown.editor"
       }
     ],
