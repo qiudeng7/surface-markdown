@@ -15,6 +15,7 @@ import {
   type HostToWebMessage,
 } from '../shared/protocol';
 import { createAutoPairPlugin } from './behavior/autoPair';
+import { attachBlankAreaSelect } from './behavior/blankAreaSelect';
 import { createClipboardPlugin } from './behavior/clipboard';
 import { createMarkdownInputRulesPlugin } from './behavior/inputRules';
 import { createVSCodeKeymapPlugin } from './behavior/keymap';
@@ -82,37 +83,6 @@ function bootstrap(): void {
   root.appendChild(editorHost);
   app.appendChild(root);
 
-  root.addEventListener('mousedown', (event) => {
-    if (event.button !== 0) {
-      return;
-    }
-    if (event.target !== root && event.target !== editorHost) {
-      return;
-    }
-    const view = getView();
-    if (!view) {
-      return;
-    }
-    const pmRect = view.dom.getBoundingClientRect();
-    if (event.clientY < pmRect.bottom) {
-      return;
-    }
-    event.preventDefault();
-    const { state } = view;
-    const lastChild = state.doc.lastChild;
-    const endPos = state.doc.content.size;
-    const paraType = state.schema.nodes.paragraph;
-    if (lastChild && lastChild.type !== paraType && paraType) {
-      let tr = state.tr.insert(endPos, paraType.create());
-      tr = tr.setSelection(TextSelection.create(tr.doc, endPos + 1)).scrollIntoView();
-      view.dispatch(tr);
-    } else {
-      const selection = Selection.atEnd(state.doc);
-      view.dispatch(state.tr.setSelection(selection).scrollIntoView());
-    }
-    view.focus();
-  });
-
   themeManager.onThemeChange(() => {
     monacoPool.refreshTheme();
   });
@@ -126,6 +96,7 @@ function bootstrap(): void {
   let currentFileName = 'document.md';
 
   const getView = () => editorCore?.view ?? null;
+  const detachBlankAreaSelect = attachBlankAreaSelect(root, editorHost, getView);
 
   const syncOutlineToHost = (doc: ReturnType<typeof parseMarkdownToDoc>): void => {
     bridge.send({
@@ -378,6 +349,7 @@ function bootstrap(): void {
     }
     persistCurrentViewState();
     window.removeEventListener('scroll', handleScroll);
+    detachBlankAreaSelect();
     syncController.flush();
     searchBar.dispose();
     contextMenu.dispose();
