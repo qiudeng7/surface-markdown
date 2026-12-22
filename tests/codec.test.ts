@@ -172,4 +172,33 @@ describe('codec', () => {
     expect(output).toContain('![图](./a.png "说明")');
     expect(serializeDocToMarkdown(parseMarkdownToDoc(output))).toBe(output);
   });
+
+  it('中文全角标点紧邻加粗时自动补空格，不输出 &#x...; 实体且往返保持加粗', () => {
+    const { doc, paragraph } = markdownSchema.nodes;
+    const strong = markdownSchema.marks.strong.create();
+    const documentNode = doc.create(null, [
+      paragraph.create(null, [
+        markdownSchema.text('通过'),
+        markdownSchema.text('过滤（Filtering）', [strong]),
+        markdownSchema.text('与'),
+        markdownSchema.text('打分（Scoring）', [strong]),
+        markdownSchema.text('来实现'),
+      ]),
+    ]);
+
+    const output = serializeDocToMarkdown(documentNode);
+    expect(output).not.toContain('&#x');
+    expect(output).toBe('通过**过滤（Filtering）** 与**打分（Scoring）** 来实现');
+
+    // 重新解析后两个加粗都完整保留
+    const reparsed = parseMarkdownToDoc(output);
+    const strongTexts: string[] = [];
+    reparsed.descendants((node) => {
+      if (node.isText && node.marks.some((m) => m.type.name === 'strong')) {
+        strongTexts.push(node.text || '');
+      }
+      return true;
+    });
+    expect(strongTexts).toEqual(['过滤（Filtering）', '打分（Scoring）']);
+  });
 });
