@@ -249,6 +249,24 @@ export function createSearchBar(
     toggleReplaceBtn.textContent = visible ? '▾' : '▸';
   };
 
+  const scrollActiveMatchIntoView = (view: EditorView): void => {
+    const activeEl = view.dom.querySelector<HTMLElement>('.ProseMirror-active-search-match');
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ behavior: 'instant', block: 'center' });
+      return;
+    }
+    try {
+      const domInfo = view.domAtPos(view.state.selection.from);
+      const el =
+        domInfo.node instanceof HTMLElement ? domInfo.node : domInfo.node.parentElement;
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }
+    } catch {
+      // Ignore fallback scroll error in headless environments
+    }
+  };
+
   const runFindNext = (): void => {
     const view = getView();
     if (!view) return;
@@ -256,6 +274,7 @@ export function createSearchBar(
     if (!query.valid) return;
     findNext(view.state, view.dispatch);
     refreshCount(query);
+    scrollActiveMatchIntoView(view);
   };
 
   const runFindPrev = (): void => {
@@ -265,6 +284,7 @@ export function createSearchBar(
     if (!query.valid) return;
     findPrev(view.state, view.dispatch);
     refreshCount(query);
+    scrollActiveMatchIntoView(view);
   };
 
   const runReplaceNext = (): void => {
@@ -335,7 +355,19 @@ export function createSearchBar(
   };
 
   const handleSearchInput = (): void => {
-    syncQueryToView();
+    const view = getView();
+    const query = syncQueryToView();
+    if (!view || !query.valid) {
+      return;
+    }
+    const { total, activeIndex } = collectMatchPositions(view.state, query);
+    if (total > 0 && activeIndex === 0) {
+      findNext(view.state, view.dispatch);
+      refreshCount(query);
+    }
+    if (total > 0) {
+      scrollActiveMatchIntoView(view);
+    }
   };
 
   const handleReplaceInput = (): void => {
