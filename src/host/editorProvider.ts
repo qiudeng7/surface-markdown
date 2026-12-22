@@ -1,7 +1,12 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import {
+  DEFAULT_CURSOR_CONFIG,
   DEFAULT_EDITOR_CONFIG,
+  type CursorBlinking,
+  type CursorConfig,
+  type CursorSmoothCaretAnimation,
+  type CursorStyle,
   type CustomColorOverrides,
   type EditorConfig,
   type HostToWebMessage,
@@ -20,6 +25,39 @@ interface PanelSession {
 }
 
 const VALID_THEME_MODES = new Set<ThemeMode>(['follow-vscode', 'light', 'dark', 'custom']);
+const VALID_CURSOR_STYLES = new Set<CursorStyle>([
+  'line',
+  'block',
+  'underline',
+  'line-thin',
+  'block-outline',
+  'underline-thin',
+]);
+const VALID_CURSOR_BLINKING = new Set<CursorBlinking>(['blink', 'smooth', 'phase', 'expand', 'solid']);
+const VALID_CURSOR_SMOOTH = new Set<CursorSmoothCaretAnimation>(['off', 'explicit', 'on']);
+
+function readCursorConfig(editorCfg: vscode.WorkspaceConfiguration): CursorConfig {
+  const rawWidth = editorCfg.get<number>('cursorWidth', DEFAULT_CURSOR_CONFIG.width);
+  const rawStyle = editorCfg.get<string>('cursorStyle', DEFAULT_CURSOR_CONFIG.style);
+  const rawBlinking = editorCfg.get<string>('cursorBlinking', DEFAULT_CURSOR_CONFIG.blinking);
+  const rawSmooth = editorCfg.get<string>(
+    'cursorSmoothCaretAnimation',
+    DEFAULT_CURSOR_CONFIG.smoothCaretAnimation,
+  );
+
+  return {
+    width: typeof rawWidth === 'number' && Number.isFinite(rawWidth) && rawWidth >= 0 ? rawWidth : 0,
+    style: VALID_CURSOR_STYLES.has(rawStyle as CursorStyle)
+      ? (rawStyle as CursorStyle)
+      : DEFAULT_CURSOR_CONFIG.style,
+    blinking: VALID_CURSOR_BLINKING.has(rawBlinking as CursorBlinking)
+      ? (rawBlinking as CursorBlinking)
+      : DEFAULT_CURSOR_CONFIG.blinking,
+    smoothCaretAnimation: VALID_CURSOR_SMOOTH.has(rawSmooth as CursorSmoothCaretAnimation)
+      ? (rawSmooth as CursorSmoothCaretAnimation)
+      : DEFAULT_CURSOR_CONFIG.smoothCaretAnimation,
+  };
+}
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/png': '.png',
@@ -55,9 +93,8 @@ function readEditorConfig(): EditorConfig {
   const fontSize = cfg.get<number>('fontSize', DEFAULT_EDITOR_CONFIG.fontSize);
   const maxWidth = cfg.get<number>('maxWidth', DEFAULT_EDITOR_CONFIG.maxWidth);
   const imageDir = cfg.get<string>('imageDir', DEFAULT_EDITOR_CONFIG.imageDir);
-  const vscodeEditorFontSize = vscode.workspace
-    .getConfiguration('editor')
-    .get<number>('fontSize', 14);
+  const editorCfg = vscode.workspace.getConfiguration('editor');
+  const vscodeEditorFontSize = editorCfg.get<number>('fontSize', 14);
   const resolvedFontSize =
     typeof fontSize === 'number' && Number.isFinite(fontSize) && fontSize > 0
       ? fontSize
@@ -76,6 +113,7 @@ function readEditorConfig(): EditorConfig {
     imageDir: typeof imageDir === 'string' && imageDir.trim()
       ? imageDir.trim()
       : DEFAULT_EDITOR_CONFIG.imageDir,
+    cursor: readCursorConfig(editorCfg),
   };
 }
 
@@ -237,7 +275,11 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
         if (
           event.affectsConfiguration('surfaceMarkdown') ||
           event.affectsConfiguration('editor.fontSize') ||
-          event.affectsConfiguration('editor.fontFamily')
+          event.affectsConfiguration('editor.fontFamily') ||
+          event.affectsConfiguration('editor.cursorWidth') ||
+          event.affectsConfiguration('editor.cursorStyle') ||
+          event.affectsConfiguration('editor.cursorBlinking') ||
+          event.affectsConfiguration('editor.cursorSmoothCaretAnimation')
         ) {
           postMessage({
             type: 'config:update',
