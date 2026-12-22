@@ -2,6 +2,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, type EditorState } from 'prosemirror-state';
 import { TableMap, isInTable } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import { t, type MessageKey } from '../../shared/i18n';
 import {
   addColumnAfter,
   addColumnBefore,
@@ -99,8 +100,8 @@ export function setTableColumnAlign(view: EditorView, align: ColumnAlignment): b
 
 interface ControlButtonSpec {
   id: string;
-  label: string;
-  title: string;
+  labelKey: MessageKey;
+  titleKey: MessageKey;
   align?: ColumnAlignment;
   danger?: boolean;
   onClick: (view: EditorView) => void;
@@ -109,56 +110,56 @@ interface ControlButtonSpec {
 const CONTROL_BUTTONS: ControlButtonSpec[] = [
   {
     id: 'add-row-before',
-    label: '+Row↑',
-    title: 'Insert row above',
+    labelKey: 'table.addRowBefore',
+    titleKey: 'menu.insertRowAbove',
     onClick: (view) => {
       addRowBefore(view.state, view.dispatch);
     },
   },
   {
     id: 'add-row-after',
-    label: '+Row↓',
-    title: 'Insert row below',
+    labelKey: 'table.addRowAfter',
+    titleKey: 'menu.insertRowBelow',
     onClick: (view) => {
       addRowAfter(view.state, view.dispatch);
     },
   },
   {
     id: 'delete-row',
-    label: '-Row',
-    title: 'Delete row',
+    labelKey: 'table.deleteRow',
+    titleKey: 'menu.deleteRow',
     onClick: (view) => {
       deleteRow(view.state, view.dispatch);
     },
   },
   {
     id: 'add-col-before',
-    label: '+Col←',
-    title: 'Insert column left',
+    labelKey: 'table.addColBefore',
+    titleKey: 'menu.insertColLeft',
     onClick: (view) => {
       addColumnBefore(view.state, view.dispatch);
     },
   },
   {
     id: 'add-col-after',
-    label: '+Col→',
-    title: 'Insert column right',
+    labelKey: 'table.addColAfter',
+    titleKey: 'menu.insertColRight',
     onClick: (view) => {
       addColumnAfter(view.state, view.dispatch);
     },
   },
   {
     id: 'delete-col',
-    label: '-Col',
-    title: 'Delete column',
+    labelKey: 'table.deleteCol',
+    titleKey: 'menu.deleteCol',
     onClick: (view) => {
       deleteColumn(view.state, view.dispatch);
     },
   },
   {
     id: 'align-left',
-    label: 'Align L',
-    title: 'Align column left',
+    labelKey: 'table.alignLeft',
+    titleKey: 'table.alignLeft',
     align: 'left',
     onClick: (view) => {
       setTableColumnAlign(view, 'left');
@@ -166,8 +167,8 @@ const CONTROL_BUTTONS: ControlButtonSpec[] = [
   },
   {
     id: 'align-center',
-    label: 'Align C',
-    title: 'Align column center',
+    labelKey: 'table.alignCenter',
+    titleKey: 'table.alignCenter',
     align: 'center',
     onClick: (view) => {
       setTableColumnAlign(view, 'center');
@@ -175,8 +176,8 @@ const CONTROL_BUTTONS: ControlButtonSpec[] = [
   },
   {
     id: 'align-right',
-    label: 'Align R',
-    title: 'Align column right',
+    labelKey: 'table.alignRight',
+    titleKey: 'table.alignRight',
     align: 'right',
     onClick: (view) => {
       setTableColumnAlign(view, 'right');
@@ -184,8 +185,8 @@ const CONTROL_BUTTONS: ControlButtonSpec[] = [
   },
   {
     id: 'delete-table',
-    label: 'Delete Table',
-    title: 'Delete table',
+    labelKey: 'table.deleteTable',
+    titleKey: 'menu.deleteTable',
     danger: true,
     onClick: (view) => {
       deleteTable(view.state, view.dispatch);
@@ -221,8 +222,8 @@ export function createTableControlsPlugin(container: HTMLElement): Plugin {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = spec.danger ? 'sm-table-ctrl-btn is-danger' : 'sm-table-ctrl-btn';
-        button.textContent = spec.label;
-        button.title = spec.title;
+        button.textContent = t(spec.labelKey);
+        button.title = t(spec.titleKey);
         button.dataset.action = spec.id;
 
         button.addEventListener('mousedown', (event) => {

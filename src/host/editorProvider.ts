@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { t } from '../shared/i18n';
 import {
   DEFAULT_CURSOR_CONFIG,
   DEFAULT_EDITOR_CONFIG,
@@ -115,6 +116,7 @@ function readEditorConfig(): EditorConfig {
       ? imageDir.trim()
       : DEFAULT_EDITOR_CONFIG.imageDir,
     cursor: readCursorConfig(editorCfg),
+    locale: vscode.env.language || 'en',
   };
 }
 
@@ -449,7 +451,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
           case 'export:pngResult': {
             if (message.error || !message.base64Data) {
               void vscode.window.showErrorMessage(
-                `Failed to export PNG: ${message.error ?? 'empty image data'}`,
+                t('host.exportPngFailed', { error: message.error ?? 'empty image data' }),
               );
               break;
             }
@@ -457,7 +459,9 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
               await saveExportedPng(document.uri, message.base64Data, message.suggestedName);
             } catch (error) {
               void vscode.window.showErrorMessage(
-                `Failed to save PNG: ${error instanceof Error ? error.message : String(error)}`,
+                t('host.savePngFailed', {
+                  error: error instanceof Error ? error.message : String(error),
+                }),
               );
             }
             break;
@@ -499,7 +503,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
   public requestExportPng(): void {
     const session = this.getActiveSession();
     if (!session) {
-      void vscode.window.showWarningMessage('Open a document in Surface Markdown before exporting PNG.');
+      void vscode.window.showWarningMessage(t('host.exportPngNeedEditor'));
       return;
     }
     void session.panel.webview.postMessage({

@@ -1,6 +1,7 @@
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import { Selection, TextSelection } from 'prosemirror-state';
 import type { EditorView, NodeView, NodeViewConstructor } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 import { openLangPicker, type LangPickerHandle } from './langPicker';
 import { normalizeMonacoLanguage, type MonacoCodePool } from './monacoPool';
 
@@ -46,7 +47,7 @@ class CodeBlockNodeView implements NodeView {
     this.langBtn = document.createElement('button');
     this.langBtn.type = 'button';
     this.langBtn.className = 'sm-code-lang-btn';
-    this.langBtn.setAttribute('aria-label', 'Code language');
+    this.langBtn.setAttribute('aria-label', t('code.languageAria'));
     this.langBtn.setAttribute('aria-haspopup', 'listbox');
     this.langBtn.setAttribute('aria-expanded', 'false');
 
@@ -62,14 +63,14 @@ class CodeBlockNodeView implements NodeView {
     this.copyBtn = document.createElement('button');
     this.copyBtn.type = 'button';
     this.copyBtn.className = 'sm-code-copy-btn';
-    this.copyBtn.textContent = 'Copy';
+    this.copyBtn.textContent = t('code.copy');
     this.copyBtn.addEventListener('click', this.handleCopyClick);
 
     this.deleteBtn = document.createElement('button');
     this.deleteBtn.type = 'button';
     this.deleteBtn.className = 'sm-code-delete-btn';
-    this.deleteBtn.textContent = 'Delete';
-    this.deleteBtn.title = 'Delete code block';
+    this.deleteBtn.textContent = t('code.delete');
+    this.deleteBtn.title = t('code.deleteTitle');
     this.deleteBtn.addEventListener('click', this.handleDeleteClick);
 
     const actions = document.createElement('div');
@@ -335,12 +336,12 @@ class CodeBlockNodeView implements NodeView {
         // Ignore clipboard denial in restricted webviews
       });
     }
-    this.copyBtn.textContent = 'Copied';
+    this.copyBtn.textContent = t('code.copied');
     if (this.copyTimer !== null) {
       clearTimeout(this.copyTimer);
     }
     this.copyTimer = setTimeout(() => {
-      this.copyBtn.textContent = 'Copy';
+      this.copyBtn.textContent = t('code.copy');
       this.copyTimer = null;
     }, 1500);
   };

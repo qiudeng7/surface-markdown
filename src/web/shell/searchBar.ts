@@ -9,11 +9,13 @@ import {
 } from 'prosemirror-search';
 import type { EditorState, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 
 export interface SearchBarHandle {
   open(withReplace?: boolean): void;
   close(): void;
   isOpen(): boolean;
+  refreshLabels(): void;
   dispose(): void;
 }
 
@@ -80,9 +82,7 @@ export function createSearchBar(
   toggleReplaceBtn.type = 'button';
   toggleReplaceBtn.className = 'sm-search-btn sm-search-toggle-replace';
   toggleReplaceBtn.dataset.action = 'toggle-replace';
-  toggleReplaceBtn.setAttribute('aria-label', 'Toggle Replace');
   toggleReplaceBtn.setAttribute('aria-expanded', 'false');
-  toggleReplaceBtn.title = 'Toggle Replace';
   toggleReplaceBtn.textContent = '▸';
 
   const rowsWrap = document.createElement('div');
@@ -99,15 +99,12 @@ export function createSearchBar(
   searchInput.type = 'text';
   searchInput.className = 'sm-search-input';
   searchInput.dataset.role = 'search-input';
-  searchInput.placeholder = 'Find';
-  searchInput.setAttribute('aria-label', 'Find');
 
   const caseBtn = document.createElement('button');
   caseBtn.type = 'button';
   caseBtn.className = 'sm-search-opt-btn';
   caseBtn.dataset.option = 'case-sensitive';
   caseBtn.setAttribute('aria-pressed', 'false');
-  caseBtn.title = 'Match Case';
   caseBtn.textContent = 'Aa';
 
   const regexBtn = document.createElement('button');
@@ -115,7 +112,6 @@ export function createSearchBar(
   regexBtn.className = 'sm-search-opt-btn';
   regexBtn.dataset.option = 'regexp';
   regexBtn.setAttribute('aria-pressed', 'false');
-  regexBtn.title = 'Use Regular Expression';
   regexBtn.textContent = '.*';
 
   inputGroup.append(searchInput, caseBtn, regexBtn);
@@ -129,24 +125,18 @@ export function createSearchBar(
   prevBtn.type = 'button';
   prevBtn.className = 'sm-search-btn';
   prevBtn.dataset.action = 'prev';
-  prevBtn.title = 'Previous Match (Shift+Enter)';
-  prevBtn.setAttribute('aria-label', 'Previous Match');
   prevBtn.textContent = '↑';
 
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'sm-search-btn';
   nextBtn.dataset.action = 'next';
-  nextBtn.title = 'Next Match (Enter)';
-  nextBtn.setAttribute('aria-label', 'Next Match');
   nextBtn.textContent = '↓';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'sm-search-btn';
   closeBtn.dataset.action = 'close';
-  closeBtn.title = 'Close (Esc)';
-  closeBtn.setAttribute('aria-label', 'Close');
   closeBtn.textContent = '×';
 
   findRow.append(inputGroup, countEl, prevBtn, nextBtn, closeBtn);
@@ -160,28 +150,44 @@ export function createSearchBar(
   replaceInput.type = 'text';
   replaceInput.className = 'sm-search-input sm-search-replace-input';
   replaceInput.dataset.role = 'replace-input';
-  replaceInput.placeholder = 'Replace';
-  replaceInput.setAttribute('aria-label', 'Replace');
 
   const replaceBtn = document.createElement('button');
   replaceBtn.type = 'button';
   replaceBtn.className = 'sm-search-btn sm-search-text-btn';
   replaceBtn.dataset.action = 'replace';
-  replaceBtn.title = 'Replace';
-  replaceBtn.textContent = 'Replace';
 
   const replaceAllBtn = document.createElement('button');
   replaceAllBtn.type = 'button';
   replaceAllBtn.className = 'sm-search-btn sm-search-text-btn';
   replaceAllBtn.dataset.action = 'replace-all';
-  replaceAllBtn.title = 'Replace All';
-  replaceAllBtn.textContent = 'All';
 
   replaceRow.append(replaceInput, replaceBtn, replaceAllBtn);
 
   rowsWrap.append(findRow, replaceRow);
   root.append(toggleReplaceBtn, rowsWrap);
   container.appendChild(root);
+
+  const applyLabels = (): void => {
+    toggleReplaceBtn.title = t('search.toggleReplace');
+    toggleReplaceBtn.setAttribute('aria-label', t('search.toggleReplace'));
+    searchInput.placeholder = t('search.findPlaceholder');
+    searchInput.setAttribute('aria-label', t('search.findPlaceholder'));
+    caseBtn.title = t('search.matchCase');
+    regexBtn.title = t('search.useRegex');
+    prevBtn.title = t('search.prevMatch');
+    prevBtn.setAttribute('aria-label', t('search.prevMatch'));
+    nextBtn.title = t('search.nextMatch');
+    nextBtn.setAttribute('aria-label', t('search.nextMatch'));
+    closeBtn.title = t('search.close');
+    closeBtn.setAttribute('aria-label', t('search.close'));
+    replaceInput.placeholder = t('search.replacePlaceholder');
+    replaceInput.setAttribute('aria-label', t('search.replacePlaceholder'));
+    replaceBtn.title = t('search.replace');
+    replaceBtn.textContent = t('search.replace');
+    replaceAllBtn.title = t('search.replaceAll');
+    replaceAllBtn.textContent = t('search.replaceAll');
+  };
+  applyLabels();
 
   const buildQuery = (): SearchQuery =>
     new SearchQuery({
@@ -205,7 +211,7 @@ export function createSearchBar(
     }
 
     if (!query.valid) {
-      countEl.textContent = 'No results';
+      countEl.textContent = t('search.noResults');
       countEl.dataset.empty = 'true';
       searchInput.setAttribute('aria-invalid', 'true');
       inputGroup.dataset.invalid = 'true';
@@ -216,14 +222,14 @@ export function createSearchBar(
     inputGroup.dataset.invalid = 'false';
 
     if (!view) {
-      countEl.textContent = 'No results';
+      countEl.textContent = t('search.noResults');
       countEl.dataset.empty = 'true';
       return;
     }
 
     const { total, activeIndex } = collectMatchPositions(view.state, query);
     if (total === 0) {
-      countEl.textContent = 'No results';
+      countEl.textContent = t('search.noResults');
       countEl.dataset.empty = 'true';
     } else {
       countEl.textContent = `${activeIndex} / ${total}`;
@@ -461,6 +467,7 @@ export function createSearchBar(
     open: openBar,
     close: closeBar,
     isOpen: () => open,
+    refreshLabels: applyLabels,
     dispose(): void {
       toggleReplaceBtn.removeEventListener('click', handleToggleReplace);
       searchInput.removeEventListener('input', handleSearchInput);

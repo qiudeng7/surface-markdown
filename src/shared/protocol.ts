@@ -47,6 +47,7 @@ export interface EditorConfig {
   maxWidth: number;
   imageDir: string;
   cursor?: CursorConfig;
+  locale?: string;
 }
 
 export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
@@ -57,6 +58,7 @@ export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
   maxWidth: 860,
   imageDir: 'images',
   cursor: DEFAULT_CURSOR_CONFIG,
+  locale: 'en',
 };
 
 export type HostToWebMessage =

@@ -1,8 +1,8 @@
 {
   "name": "surface-markdown",
-  "displayName": "Surface Markdown",
-  "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
-  "version": "0.1.6",
+  "displayName": "%extension.displayName%",
+  "description": "%extension.description%",
+  "version": "0.1.7",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -43,31 +43,31 @@
     "commands": [
       {
         "command": "surfaceMarkdown.openWithSurface",
-        "title": "Surface Markdown: Open in Surface Markdown"
+        "title": "%cmd.openWithSurface%"
       },
       {
         "command": "surfaceMarkdown.openWithSource",
-        "title": "Surface Markdown: Switch to Source Editor"
+        "title": "%cmd.openWithSource%"
       },
       {
         "command": "surfaceMarkdown.reloadWebview",
-        "title": "Surface Markdown: Reload Editor Webview"
+        "title": "%cmd.reloadWebview%"
       },
       {
         "command": "surfaceMarkdown.exportPng",
-        "title": "Surface Markdown: Export as PNG"
+        "title": "%cmd.exportPng%"
       },
       {
         "command": "surfaceMarkdown.find",
-        "title": "Surface Markdown: Find"
+        "title": "%cmd.find%"
       },
       {
         "command": "surfaceMarkdown.replace",
-        "title": "Surface Markdown: Replace"
+        "title": "%cmd.replace%"
       },
       {
         "command": "surfaceMarkdown.pastePlainText",
-        "title": "Surface Markdown: Paste as Plain Text"
+        "title": "%cmd.pastePlainText%"
       }
     ],
     "keybindings": [
@@ -94,7 +94,7 @@
       "activitybar": [
         {
           "id": "surfaceMarkdown",
-          "title": "Surface Outline",
+          "title": "%viewContainer.title%",
           "icon": "resources/outline-icon.svg"
         }
       ]
@@ -103,7 +103,7 @@
       "surfaceMarkdown": [
         {
           "id": "surfaceMarkdown.outline",
-          "name": "Outline"
+          "name": "%view.outline.name%"
         }
       ]
     },

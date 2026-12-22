@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { t } from '../shared/i18n';
 
 export interface PickedAssetResult {
   relativePath: string | null;
@@ -14,7 +15,7 @@ export async function pickImageAsset(
   const selected = await vscode.window.showOpenDialog({
     defaultUri: defaultDir,
     canSelectMany: false,
-    openLabel: 'Insert Image',
+    openLabel: t('host.insertImage'),
     filters: {
       Images: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif'],
     },

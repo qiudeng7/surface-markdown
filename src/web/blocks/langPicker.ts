@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n';
 import { SUPPORTED_LANGUAGES, normalizeMonacoLanguage } from './monacoPool';
 
 export interface LangPickerOptions {
@@ -25,7 +26,7 @@ export function openLangPicker(options: LangPickerOptions): LangPickerHandle {
   const searchInput = document.createElement('input');
   searchInput.type = 'text';
   searchInput.className = 'sm-code-lang-search';
-  searchInput.placeholder = 'Filter language...';
+  searchInput.placeholder = t('code.filterLanguage');
 
   const listEl = document.createElement('div');
   listEl.className = 'sm-code-lang-list';
@@ -63,13 +64,13 @@ export function openLangPicker(options: LangPickerOptions): LangPickerHandle {
 
   const renderList = (): void => {
     listEl.innerHTML = '';
-    if (filtered.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'sm-code-lang-empty';
-      empty.textContent = 'No match';
-      listEl.appendChild(empty);
-      return;
-    }
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sm-code-lang-empty';
+        empty.textContent = t('code.noLanguageMatch');
+        listEl.appendChild(empty);
+        return;
+      }
     filtered.forEach((lang, idx) => {
       const item = document.createElement('button');
       item.type = 'button';

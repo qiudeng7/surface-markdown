@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { t } from '../shared/i18n';
 
 export async function saveExportedPng(
   documentUri: vscode.Uri,
@@ -16,7 +17,7 @@ export async function saveExportedPng(
     filters: {
       'PNG Images': ['png'],
     },
-    saveLabel: 'Export PNG',
+    saveLabel: t('host.exportPngSaveLabel'),
   });
 
   if (!targetUri) {
@@ -26,11 +27,12 @@ export async function saveExportedPng(
   const buffer = Buffer.from(base64Data, 'base64');
   await vscode.workspace.fs.writeFile(targetUri, buffer);
 
+  const openLabel = t('host.openImage');
   const action = await vscode.window.showInformationMessage(
-    `Exported PNG to ${path.basename(targetUri.fsPath)}`,
-    'Open Image',
+    t('host.exportedPng', { file: path.basename(targetUri.fsPath) }),
+    openLabel,
   );
-  if (action === 'Open Image') {
+  if (action === openLabel) {
     await vscode.commands.executeCommand('vscode.open', targetUri);
   }
 }

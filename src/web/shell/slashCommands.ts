@@ -1,5 +1,6 @@
 import { NodeSelection, Selection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 import { markdownSchema } from '../core/schema';
 
 export interface SlashCommandContext {
@@ -74,8 +75,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
   return [
     {
       id: 'image',
-      label: 'Image',
-      description: 'Pick local image or insert image node',
+      label: t('slash.image.label'),
+      description: t('slash.image.desc'),
       keywords: ['img', 'image', 'pic', 'photo', 'svg', '图', '图片'],
       badge: 'IMG',
       async run({ view, range }) {
@@ -113,8 +114,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'table',
-      label: 'Table',
-      description: 'Insert a 3x3 table with header',
+      label: t('slash.table.label'),
+      description: t('slash.table.desc'),
       keywords: ['table', 'grid', '表', '表格'],
       badge: 'TBL',
       run({ view, range }) {
@@ -123,8 +124,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'code',
-      label: 'Code Block',
-      description: 'Insert a Monaco code block',
+      label: t('slash.code.label'),
+      description: t('slash.code.desc'),
       keywords: ['code', 'fence', 'snippet', '代码', '代码块'],
       badge: '</>',
       run({ view, range }) {
@@ -154,8 +155,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'h1',
-      label: 'Heading 1',
-      description: 'Large section heading',
+      label: t('slash.h1.label'),
+      description: t('slash.h1.desc'),
       keywords: ['h1', 'heading1', 'title', '标题', '一级标题'],
       badge: 'H1',
       run({ view, range }) {
@@ -164,8 +165,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'h2',
-      label: 'Heading 2',
-      description: 'Medium section heading',
+      label: t('slash.h2.label'),
+      description: t('slash.h2.desc'),
       keywords: ['h2', 'heading2', 'subtitle', '标题', '二级标题'],
       badge: 'H2',
       run({ view, range }) {
@@ -174,8 +175,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'h3',
-      label: 'Heading 3',
-      description: 'Small section heading',
+      label: t('slash.h3.label'),
+      description: t('slash.h3.desc'),
       keywords: ['h3', 'heading3', '标题', '三级标题'],
       badge: 'H3',
       run({ view, range }) {
@@ -184,8 +185,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'todo',
-      label: 'Task List',
-      description: 'Checklist item with checkbox',
+      label: t('slash.todo.label'),
+      description: t('slash.todo.desc'),
       keywords: ['todo', 'task', 'checkbox', 'check', '任务', '待办'],
       badge: '[ ]',
       run({ view, range }) {
@@ -204,8 +205,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'bullet',
-      label: 'Bullet List',
-      description: 'Unordered list',
+      label: t('slash.bullet.label'),
+      description: t('slash.bullet.desc'),
       keywords: ['ul', 'bullet', 'list', '列表', '无序列表'],
       badge: '•',
       run({ view, range }) {
@@ -224,8 +225,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'ordered',
-      label: 'Numbered List',
-      description: 'Ordered list',
+      label: t('slash.ordered.label'),
+      description: t('slash.ordered.desc'),
       keywords: ['ol', 'ordered', 'number', '编号', '有序列表'],
       badge: '1.',
       run({ view, range }) {
@@ -244,8 +245,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'quote',
-      label: 'Quote',
-      description: 'Blockquote callout',
+      label: t('slash.quote.label'),
+      description: t('slash.quote.desc'),
       keywords: ['quote', 'blockquote', '引用'],
       badge: '”',
       run({ view, range }) {
@@ -262,8 +263,8 @@ export function buildDefaultSlashCommands(deps: SlashCommandDeps = {}): SlashCom
     },
     {
       id: 'divider',
-      label: 'Divider',
-      description: 'Horizontal rule separator',
+      label: t('slash.divider.label'),
+      description: t('slash.divider.desc'),
       keywords: ['hr', 'divider', 'line', '分割线'],
       badge: '—',
       run({ view, range }) {

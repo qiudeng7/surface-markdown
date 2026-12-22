@@ -1,6 +1,7 @@
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { t } from '../../shared/i18n';
 import { sanitizeHref } from '../core/sanitizer';
 
 export interface InlineBubbleOptions {
@@ -230,27 +231,27 @@ export function createInlineBubblePlugin(
       const srcInput = document.createElement('input');
       srcInput.type = 'text';
       srcInput.className = 'sm-inline-bubble-input';
-      srcInput.placeholder = 'Image URL or path';
+      srcInput.placeholder = t('image.srcPlaceholder');
       srcInput.dataset.field = 'src';
       srcInput.setAttribute('aria-label', 'Image source');
 
       const altInput = document.createElement('input');
       altInput.type = 'text';
       altInput.className = 'sm-inline-bubble-input';
-      altInput.placeholder = 'Alt text';
+      altInput.placeholder = t('image.altPlaceholder');
       altInput.dataset.field = 'alt';
       altInput.setAttribute('aria-label', 'Image alt text');
 
       const imageApplyBtn = document.createElement('button');
       imageApplyBtn.type = 'button';
       imageApplyBtn.className = 'sm-inline-bubble-btn is-primary';
-      imageApplyBtn.textContent = '应用';
+      imageApplyBtn.textContent = t('image.apply');
       imageApplyBtn.dataset.action = 'apply';
 
       const imageDeleteBtn = document.createElement('button');
       imageDeleteBtn.type = 'button';
       imageDeleteBtn.className = 'sm-inline-bubble-btn is-danger';
-      imageDeleteBtn.textContent = '删除图片';
+      imageDeleteBtn.textContent = t('image.delete');
       imageDeleteBtn.dataset.action = 'delete-image';
 
       imagePanel.append(srcInput, altInput, imageApplyBtn, imageDeleteBtn);

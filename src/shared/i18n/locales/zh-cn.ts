@@ -1,0 +1,101 @@
+import type { MessageBundle } from '../types';
+
+export const zhCn: MessageBundle = {
+  // Search bar
+  'search.findPlaceholder': '查找',
+  'search.replacePlaceholder': '替换',
+  'search.toggleReplace': '展开或收起替换',
+  'search.matchCase': '区分大小写',
+  'search.useRegex': '使用正则表达式',
+  'search.prevMatch': '上一个匹配项 (Shift+Enter)',
+  'search.nextMatch': '下一个匹配项 (Enter)',
+  'search.close': '关闭 (Escape)',
+  'search.replace': '替换',
+  'search.replaceAll': '全部替换',
+  'search.noResults': '无结果',
+
+  // Context menu
+  'menu.bold': '加粗',
+  'menu.italic': '斜体',
+  'menu.inlineCode': '行内代码',
+  'menu.strikethrough': '删除线',
+  'menu.insertRowAbove': '在上方插入行',
+  'menu.insertRowBelow': '在下方插入行',
+  'menu.insertColLeft': '在左侧插入列',
+  'menu.insertColRight': '在右侧插入列',
+  'menu.deleteRow': '删除行',
+  'menu.deleteCol': '删除列',
+  'menu.deleteTable': '删除表格',
+  'menu.copyAsMarkdown': '复制为 Markdown',
+  'menu.findAndReplace': '查找与替换',
+  'menu.switchToSource': '切换到源码编辑器',
+
+  // Slash commands
+  'slash.image.label': '图片',
+  'slash.image.desc': '选择本地图片或插入图片节点',
+  'slash.table.label': '表格',
+  'slash.table.desc': '插入带表头的 3×3 表格',
+  'slash.code.label': '代码块',
+  'slash.code.desc': '插入 Monaco 代码块',
+  'slash.h1.label': '一级标题',
+  'slash.h1.desc': '大号章节标题',
+  'slash.h2.label': '二级标题',
+  'slash.h2.desc': '中号章节标题',
+  'slash.h3.label': '三级标题',
+  'slash.h3.desc': '小号章节标题',
+  'slash.todo.label': '任务列表',
+  'slash.todo.desc': '带勾选框的待办项',
+  'slash.bullet.label': '无序列表',
+  'slash.bullet.desc': '项目符号列表',
+  'slash.ordered.label': '有序列表',
+  'slash.ordered.desc': '编号列表',
+  'slash.quote.label': '引用',
+  'slash.quote.desc': '引用文本块',
+  'slash.divider.label': '分割线',
+  'slash.divider.desc': '水平分割线',
+
+  // Code block & language picker
+  'code.languageAria': '代码语言',
+  'code.copy': '复制',
+  'code.copied': '已复制',
+  'code.delete': '删除',
+  'code.deleteTitle': '删除代码块',
+  'code.filterLanguage': '筛选语言...',
+  'code.noLanguageMatch': '无匹配项',
+
+  // Link hover card & image bubble
+  'link.open': '打开',
+  'link.openTitle': '打开链接 (Ctrl+点击)',
+  'link.edit': '编辑',
+  'link.unlink': '移除链接',
+  'link.save': '保存',
+  'image.srcPlaceholder': '图片 URL 或相对路径',
+  'image.altPlaceholder': '替代文本 (Alt)',
+  'image.apply': '应用',
+  'image.delete': '删除图片',
+
+  // Table floating controls
+  'table.addRowBefore': '+行↑',
+  'table.addRowAfter': '+行↓',
+  'table.deleteRow': '-行',
+  'table.addColBefore': '+列←',
+  'table.addColAfter': '+列→',
+  'table.deleteCol': '-列',
+  'table.alignLeft': '左对齐',
+  'table.alignCenter': '居中',
+  'table.alignRight': '右对齐',
+  'table.deleteTable': '删除表格',
+
+  // Folding
+  'fold.expand': '点击展开',
+  'fold.collapse': '点击折叠',
+
+  // Host dialogs & notifications
+  'host.insertImage': '插入图片',
+  'host.exportPngSaveLabel': '导出 PNG',
+  'host.exportedPng': '已导出 PNG 至 {file}',
+  'host.openImage': '打开图片',
+  'host.exportPngNeedEditor': '请先在 Surface Markdown 中打开文档后再导出 PNG。',
+  'host.exportPngFailed': '导出 PNG 失败：{error}',
+  'host.savePngFailed': '保存 PNG 失败：{error}',
+};

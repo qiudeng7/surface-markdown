@@ -8,6 +8,7 @@ import './shell/slashMenu.css';
 import './blocks/v2-blocks.css';
 
 import { Selection, TextSelection } from 'prosemirror-state';
+import { setLocale } from '../shared/i18n';
 import {
   DEFAULT_CURSOR_CONFIG,
   DEFAULT_EDITOR_CONFIG,
@@ -290,6 +291,10 @@ function bootstrap(): void {
     switch (message.type) {
       case 'doc:init':
         currentFileName = message.fileName || 'document.md';
+        if (message.config.locale) {
+          document.documentElement.lang = setLocale(message.config.locale);
+          searchBar.refreshLabels();
+        }
         currentCursorConfig = message.config.cursor ?? DEFAULT_CURSOR_CONFIG;
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
@@ -304,6 +309,10 @@ function bootstrap(): void {
         syncController.handleSaved(message.rev);
         break;
       case 'config:update':
+        if (message.config.locale) {
+          document.documentElement.lang = setLocale(message.config.locale);
+          searchBar.refreshLabels();
+        }
         currentCursorConfig = message.config.cursor ?? DEFAULT_CURSOR_CONFIG;
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
