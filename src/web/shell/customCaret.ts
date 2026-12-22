@@ -104,9 +104,26 @@ export function createCustomCaretPlugin(
         }
 
         const containerRect = container.getBoundingClientRect();
-        const height = Math.max(14, Math.round(coords.bottom - coords.top));
+        const glyphHeight = Math.max(14, coords.bottom - coords.top);
+        let lineHeight = glyphHeight;
+        try {
+          const domInfo = editorView.domAtPos(selection.head);
+          const rawEl =
+            domInfo.node instanceof HTMLElement ? domInfo.node : domInfo.node.parentElement;
+          if (rawEl) {
+            const computed = getComputedStyle(rawEl);
+            const parsedLh = parseFloat(computed.lineHeight);
+            if (Number.isFinite(parsedLh) && parsedLh > glyphHeight) {
+              lineHeight = parsedLh;
+            }
+          }
+        } catch {
+          // Fall back to glyphHeight
+        }
+        const height = Math.round(lineHeight);
+        const midY = (coords.top + coords.bottom) / 2;
         const left = coords.left - containerRect.left;
-        const top = coords.top - containerRect.top;
+        const top = midY - height / 2 - containerRect.top;
 
         if (!Number.isFinite(left) || !Number.isFinite(top)) {
           hideCaret();

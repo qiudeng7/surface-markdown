@@ -130,7 +130,7 @@ body {
 
 /* Paragraphs & Links */
 .sm-editor .ProseMirror p {
-  margin: 0.65em 0;
+  margin: 1.15em 0;
 }
 
 .sm-editor .ProseMirror a {
