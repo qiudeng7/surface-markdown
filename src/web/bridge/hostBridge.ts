@@ -38,6 +38,8 @@ function acquireVsCodeApiOnce(): VsCodeWebviewApi {
   }
   if (typeof window !== 'undefined' && typeof window.acquireVsCodeApi === 'function') {
     cachedVsCodeApi = window.acquireVsCodeApi();
+    (globalThis as { __surfaceMarkdownVsCodeApi?: VsCodeWebviewApi }).__surfaceMarkdownVsCodeApi =
+      cachedVsCodeApi;
     return cachedVsCodeApi;
   }
   throw new Error('VSCode Webview API is unavailable in this environment');

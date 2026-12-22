@@ -59,16 +59,6 @@
           "command": "surfaceMarkdown.openWithSurface",
           "when": "resourceExtname == .md && activeCustomEditorId != surfaceMarkdown.editor",
           "group": "navigation"
-        },
-        {
-          "command": "surfaceMarkdown.openWithSource",
-          "when": "activeCustomEditorId == surfaceMarkdown.editor",
-          "group": "navigation"
-        },
-        {
-          "command": "surfaceMarkdown.reloadWebview",
-          "when": "activeCustomEditorId == surfaceMarkdown.editor",
-          "group": "navigation"
         }
       ]
     },
@@ -112,8 +102,8 @@
         },
         "surfaceMarkdown.fontSize": {
           "type": "number",
-          "default": 15,
-          "description": "Base font size in pixels."
+          "default": 0,
+          "description": "Base font size in pixels. 0 follows VSCode editor.fontSize."
         },
         "surfaceMarkdown.maxWidth": {
           "type": "number",
@@ -146,6 +136,7 @@
     "prosemirror-inputrules": "^1.5.0",
     "prosemirror-model": "^1.25.0",
     "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-search": "^1.1.2",
     "prosemirror-state": "^1.4.3",
     "prosemirror-tables": "^1.6.4",
     "prosemirror-transform": "^1.10.4",

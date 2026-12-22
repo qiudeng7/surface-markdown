@@ -1,21 +1,35 @@
+import 'prosemirror-view/style/prosemirror.css';
+import 'prosemirror-gapcursor/style/gapcursor.css';
+import 'prosemirror-tables/style/tables.css';
 import './shell/styles.css';
+import './shell/v2-shell.css';
+import './blocks/v2-blocks.css';
 
+import { Selection, TextSelection } from 'prosemirror-state';
 import { DEFAULT_EDITOR_CONFIG, type HostToWebMessage } from '../shared/protocol';
 import { createAutoPairPlugin } from './behavior/autoPair';
 import { createClipboardPlugin } from './behavior/clipboard';
 import { createMarkdownInputRulesPlugin } from './behavior/inputRules';
 import { createVSCodeKeymapPlugin } from './behavior/keymap';
+import { createWordSegmentPlugin } from './behavior/wordSegment';
 import { createCodeBlockNodeView } from './blocks/codeBlockView';
+import { createFoldingPlugin, type FoldingController } from './blocks/folding';
+import { createInlineBubblePlugin } from './blocks/inlineBubble';
 import { createImageNodeView, createLinkClickPlugin } from './blocks/mediaLink';
 import { MonacoCodePool } from './blocks/monacoPool';
+import { createTableControlsPlugin } from './blocks/tableControls';
 import { createTablePlugins } from './blocks/tableView';
 import { createTaskItemNodeView } from './blocks/taskList';
 import { DocumentSyncController } from './bridge/documentSync';
 import { createMockHostBridge, createVsCodeHostBridge, type HostBridge } from './bridge/hostBridge';
-import { parseMarkdownToDoc, serializeDocToMarkdown } from './core/codec';
+import { ViewStateStore } from './bridge/viewState';
+import { parseMarkdownToDoc } from './core/codec';
 import { createEditorCore, type EditorCore } from './core/editorCore';
+import { createIncrementalSerializer } from './core/incrementalCodec';
+import { createContextMenu } from './shell/contextMenu';
+import { createOutlinePanel, type OutlinePanelHandle } from './shell/outline';
+import { createSearchBar, createSearchPlugin } from './shell/searchBar';
 import { ThemeManager } from './shell/theme';
-import { createToolbar } from './shell/toolbar';
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -52,11 +66,7 @@ function bootstrap(): void {
   const bridge = createBridge();
   const themeManager = new ThemeManager(DEFAULT_EDITOR_CONFIG);
   const monacoPool = new MonacoCodePool();
-
-  const toolbar = createToolbar(root, {
-    onSwitchSource: () => bridge.send({ type: 'view:switchSource' }),
-    onReload: () => bridge.send({ type: 'view:reload' }),
-  });
+  const incrementalSerializer = createIncrementalSerializer();
 
   root.appendChild(editorHost);
   app.appendChild(root);
@@ -66,6 +76,45 @@ function bootstrap(): void {
   });
 
   let editorCore: EditorCore | null = null;
+  let viewStateStore: ViewStateStore | null = null;
+  let outlinePanel: OutlinePanelHandle | null = null;
+  let foldingController: FoldingController | null = null;
+  let scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const getView = () => editorCore?.view ?? null;
+
+  const searchBar = createSearchBar(root, getView);
+  const contextMenu = createContextMenu(editorHost, {
+    getView,
+    onSwitchSource: () => bridge.send({ type: 'view:switchSource' }),
+    onOpenSearch: () => searchBar.open(false),
+  });
+
+  const persistCurrentViewState = (): void => {
+    if (!viewStateStore) {
+      return;
+    }
+    const view = getView();
+    const sel = view?.state.selection;
+    viewStateStore.save({
+      scrollTop: window.scrollY || document.documentElement.scrollTop || 0,
+      selectionAnchor: sel?.anchor,
+      selectionHead: sel?.head,
+      outlineOpen: outlinePanel?.isOpen(),
+      foldedIds: foldingController?.getFoldedIds(),
+    });
+  };
+
+  const handleScroll = (): void => {
+    if (scrollSaveTimer) {
+      clearTimeout(scrollSaveTimer);
+    }
+    scrollSaveTimer = setTimeout(() => {
+      scrollSaveTimer = null;
+      persistCurrentViewState();
+    }, 200);
+  };
+  window.addEventListener('scroll', handleScroll, { passive: true });
 
   const syncController = new DocumentSyncController({
     bridge,
@@ -75,29 +124,56 @@ function bootstrap(): void {
       }
       const nextDoc = parseMarkdownToDoc(markdown);
       editorCore.replaceDocWithoutHistory(nextDoc);
+      outlinePanel?.update(nextDoc);
     },
     onSaved: () => {
       editorCore?.markSaved();
-      toolbar.setDirty(false);
-    },
-    onDirtyChange: (dirty) => {
-      toolbar.setDirty(dirty);
     },
   });
 
-  const mountEditor = (initialMarkdown: string): void => {
+  const mountEditor = (initialMarkdown: string, fileName: string): void => {
     if (editorCore) {
       editorCore.destroy();
       editorCore = null;
     }
+    if (outlinePanel) {
+      outlinePanel.dispose();
+      outlinePanel = null;
+    }
+
+    viewStateStore = new ViewStateStore(fileName);
+    const savedState = viewStateStore.load();
 
     const initialDoc = parseMarkdownToDoc(initialMarkdown);
+
+    const folding = createFoldingPlugin({
+      initialFoldedIds: savedState.foldedIds,
+      onFoldChange: (foldedIds) => {
+        viewStateStore?.save({ foldedIds });
+      },
+    });
+    foldingController = folding.controller;
+
+    outlinePanel = createOutlinePanel(root, {
+      getView,
+      initialOpen: savedState.outlineOpen ?? false,
+      onToggle: (open) => {
+        viewStateStore?.save({ outlineOpen: open });
+      },
+    });
 
     editorCore = createEditorCore({
       mount: editorHost,
       initialDoc,
       plugins: [
+        createSearchPlugin(),
+        folding.plugin,
         ...createTablePlugins(),
+        createTableControlsPlugin(root),
+        createInlineBubblePlugin(root, {
+          onOpenLink: (href) => bridge.send({ type: 'link:open', href }),
+        }),
+        createWordSegmentPlugin(),
         createVSCodeKeymapPlugin(),
         createAutoPairPlugin(),
         createMarkdownInputRulesPlugin(),
@@ -128,13 +204,38 @@ function bootstrap(): void {
         list_item: createTaskItemNodeView(),
       },
       onDocChange: (doc) => {
-        const markdown = serializeDocToMarkdown(doc);
+        outlinePanel?.update(doc);
+        const markdown = incrementalSerializer.serialize(doc);
         syncController.notifyLocalEdit(markdown);
       },
-      onDirtyChange: (dirty) => {
-        toolbar.setDirty(dirty);
-      },
     });
+
+    outlinePanel.update(initialDoc);
+
+    // Restore persisted cursor & scroll position safely
+    if (
+      typeof savedState.selectionAnchor === 'number' &&
+      typeof savedState.selectionHead === 'number'
+    ) {
+      const view = editorCore.view;
+      const maxPos = view.state.doc.content.size;
+      const anchor = Math.min(Math.max(savedState.selectionAnchor, 0), maxPos);
+      const head = Math.min(Math.max(savedState.selectionHead, 0), maxPos);
+      try {
+        const selection =
+          anchor !== head
+            ? TextSelection.create(view.state.doc, anchor, head)
+            : Selection.near(view.state.doc.resolve(anchor));
+        view.dispatch(view.state.tr.setSelection(selection).setMeta('addToHistory', false));
+      } catch {
+        // Ignore stale selection positions
+      }
+    }
+    if (typeof savedState.scrollTop === 'number' && savedState.scrollTop > 0) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedState.scrollTop });
+      });
+    }
   };
 
   const handleHostMessage = (message: HostToWebMessage): void => {
@@ -142,10 +243,8 @@ function bootstrap(): void {
       case 'doc:init':
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
-        toolbar.setFileName(message.fileName);
         syncController.init(message.markdown, message.rev);
-        mountEditor(message.markdown);
-        toolbar.setDirty(false);
+        mountEditor(message.markdown, message.fileName);
         break;
       case 'doc:externalUpdate':
         syncController.handleExternalUpdate(message.markdown, message.rev);
@@ -165,11 +264,18 @@ function bootstrap(): void {
   bridge.onMessage(handleHostMessage);
 
   window.addEventListener('beforeunload', () => {
+    if (scrollSaveTimer) {
+      clearTimeout(scrollSaveTimer);
+    }
+    persistCurrentViewState();
+    window.removeEventListener('scroll', handleScroll);
     syncController.flush();
+    searchBar.dispose();
+    contextMenu.dispose();
+    outlinePanel?.dispose();
     editorCore?.destroy();
     monacoPool.dispose();
     themeManager.dispose();
-    toolbar.dispose();
   });
 
   bridge.send({ type: 'webview:ready' });

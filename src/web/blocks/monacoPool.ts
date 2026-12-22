@@ -258,24 +258,35 @@ export class MonacoCodePool {
       return;
     }
     const styles = getComputedStyle(document.body);
-    const isLight = document.body.classList.contains('vscode-light');
+    const rootStyles = getComputedStyle(document.documentElement);
+    const themeMode = document.documentElement.getAttribute('data-theme-mode');
+    const isLight =
+      themeMode === 'light' ||
+      (themeMode !== 'dark' &&
+        (document.body.classList.contains('vscode-light') ||
+          document.body.classList.contains('vscode-high-contrast-light')));
     const base: monaco.editor.BuiltinTheme = isLight ? 'vs' : 'vs-dark';
 
     const colors: Record<string, string> = {};
-    const tokenMap: Array<[string, string]> = [
-      ['--vscode-editor-background', 'editor.background'],
-      ['--vscode-editor-foreground', 'editor.foreground'],
-      ['--vscode-editor-selectionBackground', 'editor.selectionBackground'],
-      ['--vscode-editorLineNumber-foreground', 'editorLineNumber.foreground'],
-      ['--vscode-editorCursor-foreground', 'editorCursor.foreground'],
-    ];
-
-    for (const [cssVar, themeKey] of tokenMap) {
-      const parsed = toHexColor(styles.getPropertyValue(cssVar));
-      if (parsed) {
-        colors[themeKey] = parsed;
+    const pickColor = (vars: string[]): string | null => {
+      for (const name of vars) {
+        const parsed =
+          toHexColor(rootStyles.getPropertyValue(name)) || toHexColor(styles.getPropertyValue(name));
+        if (parsed) {
+          return parsed;
+        }
       }
-    }
+      return null;
+    };
+
+    const bg = pickColor(['--sm-code-bg', '--vscode-textCodeBlock-background', '--vscode-editor-background']);
+    const fg = pickColor(['--sm-fg', '--vscode-editor-foreground']);
+    const sel = pickColor(['--sm-selection', '--vscode-editor-selectionBackground']);
+    const cursor = pickColor(['--vscode-editorCursor-foreground', '--sm-accent']);
+    if (bg) colors['editor.background'] = bg;
+    if (fg) colors['editor.foreground'] = fg;
+    if (sel) colors['editor.selectionBackground'] = sel;
+    if (cursor) colors['editorCursor.foreground'] = cursor;
 
     try {
       monaco.editor.defineTheme(SURFACE_THEME_NAME, {
@@ -287,6 +298,12 @@ export class MonacoCodePool {
       monaco.editor.setTheme(SURFACE_THEME_NAME);
     } catch {
       // Ignore in environments without full Monaco theme support (e.g. jsdom)
+    }
+
+    if (this.editor) {
+      const metrics = this.readTypographyMetrics();
+      this.editor.updateOptions(metrics);
+      this.syncHeight();
     }
   }
 
@@ -421,6 +438,7 @@ export class MonacoCodePool {
       value: '',
       language: 'plaintext',
       theme: SURFACE_THEME_NAME,
+      ...this.readTypographyMetrics(),
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       scrollbar: {
@@ -428,14 +446,17 @@ export class MonacoCodePool {
         horizontal: 'auto',
         handleMouseWheel: false,
       },
-      lineNumbers: 'on',
-      renderLineHighlight: 'line',
+      lineNumbers: 'off',
+      glyphMargin: false,
+      folding: false,
+      lineDecorationsWidth: 16,
+      lineNumbersMinChars: 0,
+      renderLineHighlight: 'none',
       automaticLayout: true,
-      padding: { top: 8, bottom: 8 },
+      padding: { top: 12, bottom: 12 },
       tabSize: 2,
       overviewRulerLanes: 0,
       hideCursorInOverviewRuler: true,
-      folding: false,
     });
 
     this.disposables.push(
@@ -502,5 +523,22 @@ export class MonacoCodePool {
       this.hostEl.style.height = nextHeight;
       this.editor.layout();
     }
+  }
+
+  private readTypographyMetrics(): { fontFamily: string; fontSize: number; lineHeight: number } {
+    if (typeof document === 'undefined') {
+      return { fontFamily: 'monospace', fontSize: 13, lineHeight: 20 };
+    }
+    const rootStyles = getComputedStyle(document.documentElement);
+    const fontFamily =
+      rootStyles.getPropertyValue('--sm-mono-family').trim() ||
+      'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    const rawFontSize =
+      parseFloat(rootStyles.getPropertyValue('--sm-code-font-size')) ||
+      parseFloat(rootStyles.getPropertyValue('--sm-font-size')) * 0.92 ||
+      13;
+    const fontSize = Math.max(11, Math.round(rawFontSize));
+    const lineHeight = Math.round(fontSize * 1.55);
+    return { fontFamily, fontSize, lineHeight };
   }
 }

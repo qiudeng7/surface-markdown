@@ -112,7 +112,13 @@ export class ThemeManager {
       ? config.fontFamily.trim()
       : 'var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)';
     root.style.setProperty('--sm-font-family', fontFamily);
-    root.style.setProperty('--sm-font-size', `${config.fontSize}px`);
+    if (config.fontSize > 0) {
+      root.style.setProperty('--sm-font-size', `${config.fontSize}px`);
+      root.style.setProperty('--sm-code-font-size', `${Math.max(11, Math.round(config.fontSize * 0.92))}px`);
+    } else {
+      root.style.setProperty('--sm-font-size', 'var(--vscode-editor-font-size, 14px)');
+      root.style.setProperty('--sm-code-font-size', 'calc(var(--vscode-editor-font-size, 14px) * 0.92)');
+    }
     root.style.setProperty(
       '--sm-max-width',
       config.maxWidth > 0 ? `${config.maxWidth}px` : 'none',

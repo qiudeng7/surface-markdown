@@ -19,7 +19,7 @@ export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
   themeMode: 'follow-vscode',
   customColors: {},
   fontFamily: '',
-  fontSize: 15,
+  fontSize: 0,
   maxWidth: 860,
   imageDir: 'images',
 };
