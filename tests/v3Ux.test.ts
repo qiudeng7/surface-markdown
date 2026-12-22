@@ -1,7 +1,7 @@
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { describe, expect, it, vi } from 'vitest';
-import { createClipboardPlugin, extractSingleUrl } from '../src/web/behavior/clipboard';
+import { createClipboardPlugin, extractSingleUrl, insertPlainText } from '../src/web/behavior/clipboard';
 import { openLangPicker } from '../src/web/blocks/langPicker';
 import { createLinkHoverCardPlugin } from '../src/web/blocks/linkHoverCard';
 import { markdownSchema } from '../src/web/core/schema';
@@ -123,6 +123,52 @@ describe('createLinkHoverCardPlugin 仅 hover 展示与编辑', () => {
     const updated = view.state.doc.nodeAt(6)?.marks.find((m) => m.type.name === 'link');
     expect(updated?.attrs.href).toBe('https://example.com/v2');
 
+    view.destroy();
+    container.remove();
+  });
+});
+
+describe('insertPlainText 与 Ctrl+Shift+V 无样式粘贴', () => {
+  it('在加粗文字中间执行无样式粘贴不继承任何样式，且不解析 Markdown 或 HTML', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    const { doc, paragraph } = markdownSchema.nodes;
+    const strong = markdownSchema.marks.strong.create();
+    const view = new EditorView(container, {
+      state: EditorState.create({
+        doc: doc.create(null, [
+          paragraph.create(null, [markdownSchema.text('BoldWord', [strong])]),
+        ]),
+        plugins: [createClipboardPlugin()],
+      }),
+    });
+
+    // 光标落在加粗文字中间
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)));
+    insertPlainText(view, '**plain**');
+
+    expect(view.state.doc.textContent).toBe('Bold**plain**Word');
+    // 插入的 **plain** 必须没有任何 mark
+    const insertedNode = view.state.doc.nodeAt(6);
+    expect(insertedNode?.marks.length).toBe(0);
+
+    // 模拟 Ctrl+Shift+V 后的浏览器原生 paste 事件（携带 HTML 与 Markdown 纯文本）
+    view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'V', ctrlKey: true, shiftKey: true, bubbles: true }),
+    );
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: {
+        items: [],
+        files: [],
+        getData: (type: string) =>
+          type === 'text/html' ? '<strong>Rich</strong>' : 'RichText',
+      },
+    });
+    view.dom.dispatchEvent(pasteEvent);
+
+    expect(view.state.doc.textContent).toContain('RichText');
     view.destroy();
     container.remove();
   });

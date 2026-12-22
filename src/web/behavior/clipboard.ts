@@ -24,6 +24,37 @@ export function extractSingleUrl(text: string): string | null {
   return null;
 }
 
+export function insertPlainText(view: EditorView, rawText: string): void {
+  const normalized = rawText.replace(/\r\n?/g, '\n');
+  if (!normalized) {
+    return;
+  }
+
+  const { state } = view;
+  if (state.selection.$from.parent.type.spec.code) {
+    view.dispatch(state.tr.insertText(normalized).scrollIntoView());
+    return;
+  }
+
+  const lines = normalized.split('\n');
+  if (lines.length === 1) {
+    const textNode = markdownSchema.text(lines[0]);
+    const tr = state.tr
+      .replaceSelectionWith(textNode, false)
+      .setStoredMarks([])
+      .scrollIntoView();
+    view.dispatch(tr);
+    return;
+  }
+
+  const paragraphs = lines.map((line) =>
+    markdownSchema.nodes.paragraph.create(null, line ? markdownSchema.text(line) : undefined),
+  );
+  const slice = new Slice(Fragment.from(paragraphs), 1, 1);
+  const tr = state.tr.replaceSelection(slice).setStoredMarks([]).scrollIntoView();
+  view.dispatch(tr);
+}
+
 export interface SavedImageResult {
   relativePath: string;
   webviewUri?: string | null;
@@ -161,9 +192,16 @@ function sliceToTempDoc(slice: Slice): ProseMirrorNode {
 
 export function createClipboardPlugin(options: ClipboardPluginOptions = {}): Plugin {
   const { onSaveImage } = options;
+  let forcePlainPasteUntil = 0;
 
   return new Plugin({
     props: {
+      handleKeyDown(_view, event) {
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'v') {
+          forcePlainPasteUntil = Date.now() + 500;
+        }
+        return false;
+      },
       transformPastedHTML(html) {
         return sanitizeHtml(html);
       },
@@ -175,6 +213,17 @@ export function createClipboardPlugin(options: ClipboardPluginOptions = {}): Plu
         const data = event.clipboardData;
         if (!data) {
           return false;
+        }
+
+        const isPlainPaste = Date.now() <= forcePlainPasteUntil;
+        if (isPlainPaste) {
+          forcePlainPasteUntil = 0;
+          const plainText = data.getData('text/plain');
+          event.preventDefault();
+          if (plainText) {
+            insertPlainText(view, plainText);
+          }
+          return true;
         }
 
         const images = extractImageFiles(data);

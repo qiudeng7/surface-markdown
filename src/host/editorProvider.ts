@@ -517,6 +517,18 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       withReplace,
     } satisfies HostToWebMessage);
   }
+
+  public async pastePlainText(): Promise<void> {
+    const session = this.getActiveSession();
+    if (!session) {
+      return;
+    }
+    const text = await vscode.env.clipboard.readText();
+    void session.panel.webview.postMessage({
+      type: 'clipboard:pastePlain',
+      text,
+    } satisfies HostToWebMessage);
+  }
   public reloadActiveWebview(): void {
     const session = this.getActiveSession();
     if (!session) {

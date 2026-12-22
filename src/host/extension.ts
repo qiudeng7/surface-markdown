@@ -84,6 +84,12 @@ export function activate(context: vscode.ExtensionContext): void {
       provider.openSearch(true);
     }),
   );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.pastePlainText', async () => {
+      await provider.pastePlainText();
+    }),
+  );
 }
 
 export function deactivate(): void {}
