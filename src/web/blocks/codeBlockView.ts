@@ -18,6 +18,7 @@ class CodeBlockNodeView implements NodeView {
   private readonly langLabel: HTMLSpanElement;
   private langPopover: HTMLDivElement | null = null;
   private readonly copyBtn: HTMLButtonElement;
+  private readonly deleteBtn: HTMLButtonElement;
   private readonly bodyEl: HTMLDivElement;
   private readonly staticPre: HTMLPreElement;
   private readonly editorMount: HTMLDivElement;
@@ -67,8 +68,19 @@ class CodeBlockNodeView implements NodeView {
     this.copyBtn.textContent = 'Copy';
     this.copyBtn.addEventListener('click', this.handleCopyClick);
 
+    this.deleteBtn = document.createElement('button');
+    this.deleteBtn.type = 'button';
+    this.deleteBtn.className = 'sm-code-delete-btn';
+    this.deleteBtn.textContent = 'Delete';
+    this.deleteBtn.title = 'Delete code block';
+    this.deleteBtn.addEventListener('click', this.handleDeleteClick);
+
+    const actions = document.createElement('div');
+    actions.className = 'sm-code-actions';
+    actions.append(this.copyBtn, this.deleteBtn);
+
     header.appendChild(this.langBtn);
-    header.appendChild(this.copyBtn);
+    header.appendChild(actions);
 
     this.bodyEl = document.createElement('div');
     this.bodyEl.className = 'sm-code-body';
@@ -154,6 +166,7 @@ class CodeBlockNodeView implements NodeView {
     }
     this.langBtn.removeEventListener('click', this.handleLangBtnClick);
     this.copyBtn.removeEventListener('click', this.handleCopyClick);
+    this.deleteBtn.removeEventListener('click', this.handleDeleteClick);
     this.bodyEl.removeEventListener('click', this.handleBodyClick);
   }
 
@@ -191,6 +204,7 @@ class CodeBlockNodeView implements NodeView {
       onBlur: () => this.deactivate(),
       onExitUp: () => this.exitUp(),
       onExitDown: () => this.exitDown(),
+      onDeleteEmpty: () => this.deleteSelf(),
     });
   }
 
@@ -443,6 +457,35 @@ class CodeBlockNodeView implements NodeView {
       this.copyTimer = null;
     }, 1500);
   };
+
+  private readonly handleDeleteClick = (event: MouseEvent): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    this.deleteSelf();
+  };
+
+  private deleteSelf(): void {
+    this.deactivate();
+    const pos = this.getPos();
+    if (typeof pos !== 'number') {
+      return;
+    }
+    const { state } = this.view;
+    const from = pos;
+    const to = pos + this.node.nodeSize;
+    const paraType = state.schema.nodes.paragraph;
+    let tr = state.tr;
+    if (state.doc.childCount === 1 && paraType) {
+      tr = tr.replaceWith(from, to, paraType.create());
+      tr = tr.setSelection(TextSelection.create(tr.doc, from + 1));
+    } else {
+      tr = tr.delete(from, to);
+      const nextPos = Math.min(from, tr.doc.content.size);
+      tr = tr.setSelection(Selection.near(tr.doc.resolve(nextPos)));
+    }
+    this.view.dispatch(tr.scrollIntoView());
+    this.view.focus();
+  }
 }
 
 export function createCodeBlockNodeView(pool: MonacoCodePool): NodeViewConstructor {

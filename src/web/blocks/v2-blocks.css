@@ -5,22 +5,25 @@
 
 .sm-fold-toggle {
   position: absolute;
-  left: -24px;
+  left: -34px;
   top: 50%;
   transform: translateY(-50%);
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
+  min-width: 26px;
   height: 20px;
   margin: 0;
-  padding: 0;
+  padding: 0 3px;
   border: none;
   border-radius: 4px;
   background: transparent;
   color: var(--sm-muted-fg, var(--vscode-descriptionForeground));
+  font-family: var(--sm-mono-family, var(--vscode-editor-font-family));
   font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1;
   cursor: pointer;
   user-select: none;
@@ -28,10 +31,15 @@
   transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
 
+.sm-fold-heading-ghost {
+  opacity: 0.22;
+}
+
 .sm-editor .ProseMirror li > .sm-fold-toggle {
   top: 0.25em;
   transform: none;
-  left: -34px;
+  left: -32px;
+  min-width: 18px;
 }
 
 .sm-editor .ProseMirror h1:hover > .sm-fold-toggle,

@@ -70,16 +70,21 @@ function createFoldToggleWidget(
   id: string,
   isFolded: boolean,
   onToggle: (view: EditorView, id: string) => void,
+  label?: string,
 ): (view: EditorView) => HTMLElement {
   return (view) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = isFolded ? 'sm-fold-toggle is-folded' : 'sm-fold-toggle';
+    const kindClass = label ? 'sm-fold-heading-ghost' : 'sm-fold-list-toggle';
+    button.className = isFolded
+      ? `sm-fold-toggle ${kindClass} is-folded`
+      : `sm-fold-toggle ${kindClass}`;
     button.setAttribute('contenteditable', 'false');
     button.setAttribute('data-fold-id', id);
     button.setAttribute('aria-expanded', String(!isFolded));
     button.setAttribute('aria-label', isFolded ? 'Expand section' : 'Collapse section');
-    button.textContent = isFolded ? '▸' : '▾';
+    button.textContent = label ?? (isFolded ? '▸' : '·');
+    button.title = isFolded ? 'Click to expand' : 'Click to collapse';
 
     button.addEventListener('mousedown', (event) => {
       event.preventDefault();
@@ -147,7 +152,7 @@ function buildFoldingDecorations(
     const isFolded = foldedIds.has(id);
 
     decorations.push(
-      Decoration.widget(block.pos + 1, createFoldToggleWidget(id, isFolded, onToggle), {
+      Decoration.widget(block.pos + 1, createFoldToggleWidget(id, isFolded, onToggle, `H${level}`), {
         side: -1,
         key: `fold-toggle:${id}:${isFolded ? '1' : '0'}`,
       }),

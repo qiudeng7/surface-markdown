@@ -388,8 +388,56 @@ function eventToBindingKey(event: KeyboardEvent): string {
   return parts.join('-');
 }
 
+const convertFenceOrHrOnEnter: Command = (state, dispatch) => {
+  const { selection } = state;
+  if (!selection.empty) {
+    return false;
+  }
+  const { $from } = selection;
+  if ($from.parent.type !== markdownSchema.nodes.paragraph) {
+    return false;
+  }
+  const text = $from.parent.textContent.trim();
+  const fenceMatch = /^(?:```|~~~)([a-zA-Z0-9_+-]*)$/.exec(text);
+  if (fenceMatch) {
+    const codeBlockType = markdownSchema.nodes.code_block;
+    if (!codeBlockType) {
+      return false;
+    }
+    if (dispatch) {
+      const from = $from.before();
+      const to = $from.after();
+      const language = fenceMatch[1] || '';
+      const codeNode = codeBlockType.create({ language });
+      let tr = state.tr.replaceWith(from, to, codeNode);
+      tr = tr.setSelection(NodeSelection.create(tr.doc, from)).scrollIntoView();
+      dispatch(tr);
+    }
+    return true;
+  }
+
+  if (/^(?:---|\*\*\*|___)$/.test(text)) {
+    const hrType = markdownSchema.nodes.horizontal_rule;
+    const paraType = markdownSchema.nodes.paragraph;
+    if (!hrType || !paraType) {
+      return false;
+    }
+    if (dispatch) {
+      const from = $from.before();
+      const to = $from.after();
+      let tr = state.tr.replaceWith(from, to, [hrType.create(), paraType.create()]);
+      tr = tr.setSelection(TextSelection.create(tr.doc, from + 2)).scrollIntoView();
+      dispatch(tr);
+    }
+    return true;
+  }
+
+  return false;
+};
+
 export function createVSCodeKeymapPlugin(): Plugin {
   const enterCommand = chainCommands(
+    convertFenceOrHrOnEnter,
     splitListItem(markdownSchema.nodes.list_item),
     splitBlock,
   );
