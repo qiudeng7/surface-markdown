@@ -14,7 +14,9 @@ class CodeBlockNodeView implements NodeView {
   private readonly getPos: () => number | undefined;
   private readonly pool: MonacoCodePool;
 
-  private readonly langSelect: HTMLSelectElement;
+  private readonly langBtn: HTMLButtonElement;
+  private readonly langLabel: HTMLSpanElement;
+  private langPopover: HTMLDivElement | null = null;
   private readonly copyBtn: HTMLButtonElement;
   private readonly bodyEl: HTMLDivElement;
   private readonly staticPre: HTMLPreElement;
@@ -43,17 +45,21 @@ class CodeBlockNodeView implements NodeView {
     const header = document.createElement('div');
     header.className = 'sm-code-header';
 
-    this.langSelect = document.createElement('select');
-    this.langSelect.className = 'sm-code-lang-select';
-    this.langSelect.setAttribute('aria-label', 'Code language');
-    for (const lang of SUPPORTED_LANGUAGES) {
-      const option = document.createElement('option');
-      option.value = lang;
-      option.textContent = lang;
-      this.langSelect.appendChild(option);
-    }
+    this.langBtn = document.createElement('button');
+    this.langBtn.type = 'button';
+    this.langBtn.className = 'sm-code-lang-btn';
+    this.langBtn.setAttribute('aria-label', 'Code language');
+    this.langBtn.setAttribute('aria-haspopup', 'listbox');
+    this.langBtn.setAttribute('aria-expanded', 'false');
+
+    this.langLabel = document.createElement('span');
+    this.langLabel.className = 'sm-code-lang-label';
+    const caret = document.createElement('span');
+    caret.className = 'sm-code-lang-caret';
+    caret.textContent = '▾';
+    this.langBtn.append(this.langLabel, caret);
     this.syncLanguageSelect(String(node.attrs.language || ''));
-    this.langSelect.addEventListener('change', this.handleLanguageChange);
+    this.langBtn.addEventListener('click', this.handleLangBtnClick);
 
     this.copyBtn = document.createElement('button');
     this.copyBtn.type = 'button';
@@ -61,7 +67,7 @@ class CodeBlockNodeView implements NodeView {
     this.copyBtn.textContent = 'Copy';
     this.copyBtn.addEventListener('click', this.handleCopyClick);
 
-    header.appendChild(this.langSelect);
+    header.appendChild(this.langBtn);
     header.appendChild(this.copyBtn);
 
     this.bodyEl = document.createElement('div');
@@ -141,11 +147,12 @@ class CodeBlockNodeView implements NodeView {
       this.pool.detach(this.editorMount);
       this.isEditing = false;
     }
+    this.closeLangPopover();
     if (this.copyTimer !== null) {
       clearTimeout(this.copyTimer);
       this.copyTimer = null;
     }
-    this.langSelect.removeEventListener('change', this.handleLanguageChange);
+    this.langBtn.removeEventListener('click', this.handleLangBtnClick);
     this.copyBtn.removeEventListener('click', this.handleCopyClick);
     this.bodyEl.removeEventListener('click', this.handleBodyClick);
   }
@@ -153,13 +160,8 @@ class CodeBlockNodeView implements NodeView {
   private syncLanguageSelect(rawLang: string): void {
     const normalized = normalizeMonacoLanguage(rawLang);
     this.dom.dataset.language = rawLang;
-    if (!Array.from(this.langSelect.options).some((opt) => opt.value === normalized)) {
-      const option = document.createElement('option');
-      option.value = normalized;
-      option.textContent = normalized;
-      this.langSelect.appendChild(option);
-    }
-    this.langSelect.value = normalized;
+    this.langLabel.textContent = normalized;
+    this.langBtn.dataset.language = normalized;
   }
 
   private async renderStatic(): Promise<void> {
@@ -276,18 +278,152 @@ class CodeBlockNodeView implements NodeView {
     this.activate();
   };
 
-  private readonly handleLanguageChange = (): void => {
+  private readonly handleLangBtnClick = (event: MouseEvent): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.langPopover) {
+      this.closeLangPopover();
+      return;
+    }
+    this.openLangPopover();
+  };
+
+  private openLangPopover(): void {
+    this.closeLangPopover();
+    const currentLang = normalizeMonacoLanguage(String(this.node.attrs.language || ''));
+    const allLangs = SUPPORTED_LANGUAGES.includes(currentLang as (typeof SUPPORTED_LANGUAGES)[number])
+      ? [...SUPPORTED_LANGUAGES]
+      : [currentLang, ...SUPPORTED_LANGUAGES];
+
+    const popover = document.createElement('div');
+    popover.className = 'sm-code-lang-popover';
+    popover.setAttribute('role', 'listbox');
+
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.className = 'sm-code-lang-search';
+    searchInput.placeholder = 'Filter language...';
+
+    const listEl = document.createElement('div');
+    listEl.className = 'sm-code-lang-list';
+
+    let filtered = allLangs;
+    let activeIndex = Math.max(0, filtered.indexOf(currentLang));
+
+    const renderList = (): void => {
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sm-code-lang-empty';
+        empty.textContent = 'No match';
+        listEl.appendChild(empty);
+        return;
+      }
+      filtered.forEach((lang, idx) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'sm-code-lang-option';
+        item.dataset.lang = lang;
+        if (lang === currentLang) {
+          item.classList.add('is-selected');
+        }
+        if (idx === activeIndex) {
+          item.classList.add('is-active');
+        }
+        item.textContent = lang;
+        item.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          this.applyLanguage(lang);
+          this.closeLangPopover();
+        });
+        listEl.appendChild(item);
+      });
+    };
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      filtered = q ? allLangs.filter((l) => l.toLowerCase().includes(q)) : allLangs;
+      activeIndex = 0;
+      renderList();
+    });
+
+    searchInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        this.closeLangPopover();
+      } else if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex + 1) % filtered.length;
+          renderList();
+        }
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+          renderList();
+        }
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        const chosen = filtered[activeIndex] ?? searchInput.value.trim();
+        if (chosen) {
+          this.applyLanguage(chosen);
+        }
+        this.closeLangPopover();
+      }
+    });
+
+    popover.append(searchInput, listEl);
+    document.body.appendChild(popover);
+
+    const rect = this.langBtn.getBoundingClientRect();
+    const maxLeft = Math.max(8, window.innerWidth - 200);
+    popover.style.left = `${Math.min(rect.left, maxLeft)}px`;
+    popover.style.top = `${rect.bottom + 4}px`;
+
+    this.langPopover = popover;
+    this.langBtn.setAttribute('aria-expanded', 'true');
+    renderList();
+    searchInput.focus();
+
+    document.addEventListener('mousedown', this.handleOutsidePointerDown, true);
+    window.addEventListener('scroll', this.closeLangPopover, true);
+  }
+
+  private readonly handleOutsidePointerDown = (event: MouseEvent): void => {
+    const target = event.target as Node | null;
+    if (
+      this.langPopover &&
+      target &&
+      !this.langPopover.contains(target) &&
+      !this.langBtn.contains(target)
+    ) {
+      this.closeLangPopover();
+    }
+  };
+
+  private readonly closeLangPopover = (): void => {
+    if (this.langPopover) {
+      this.langPopover.remove();
+      this.langPopover = null;
+    }
+    this.langBtn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('mousedown', this.handleOutsidePointerDown, true);
+    window.removeEventListener('scroll', this.closeLangPopover, true);
+  };
+
+  private applyLanguage(langValue: string): void {
     const pos = this.getPos();
     if (typeof pos !== 'number') {
       return;
     }
-    const nextLang = this.langSelect.value === 'plaintext' ? '' : this.langSelect.value;
+    const nextLang = langValue === 'plaintext' ? '' : langValue;
     const tr = this.view.state.tr.setNodeMarkup(pos, undefined, {
       ...this.node.attrs,
       language: nextLang,
     });
     this.view.dispatch(tr);
-  };
+  }
 
   private readonly handleCopyClick = (event: MouseEvent): void => {
     event.preventDefault();

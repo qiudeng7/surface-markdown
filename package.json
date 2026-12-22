@@ -53,6 +53,15 @@
         "title": "Surface Markdown: Reload Editor Webview"
       }
     ],
+    "views": {
+      "explorer": [
+        {
+          "id": "surfaceMarkdown.outline",
+          "name": "Surface Outline",
+          "when": "activeCustomEditorId == surfaceMarkdown.editor"
+        }
+      ]
+    },
     "menus": {
       "editor/title": [
         {

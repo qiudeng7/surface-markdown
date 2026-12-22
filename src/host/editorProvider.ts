@@ -5,14 +5,17 @@ import {
   type CustomColorOverrides,
   type EditorConfig,
   type HostToWebMessage,
+  type OutlineHeadingPayload,
   type ThemeMode,
   type WebToHostMessage,
 } from '../shared/protocol';
+import type { SurfaceOutlineProvider } from './outlineView';
 import { buildWebviewHtml } from './webviewHtml';
 
 interface PanelSession {
   panel: vscode.WebviewPanel;
   document: vscode.TextDocument;
+  headings: OutlineHeadingPayload[];
 }
 
 const VALID_THEME_MODES = new Set<ThemeMode>(['follow-vscode', 'light', 'dark', 'custom']);
@@ -141,7 +144,10 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
   private readonly sessions = new Map<vscode.WebviewPanel, PanelSession>();
   private activePanel: vscode.WebviewPanel | undefined;
 
-  constructor(private readonly extensionUri: vscode.Uri) {}
+  constructor(
+    private readonly extensionUri: vscode.Uri,
+    private readonly outlineProvider?: SurfaceOutlineProvider,
+  ) {}
 
   public async resolveCustomTextEditor(
     document: vscode.TextDocument,
@@ -154,7 +160,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       localResourceRoots: buildLocalResourceRoots(this.extensionUri, document.uri),
     };
 
-    const session: PanelSession = { panel: webviewPanel, document };
+    const session: PanelSession = { panel: webviewPanel, document, headings: [] };
     this.sessions.set(webviewPanel, session);
     if (webviewPanel.active) {
       this.activePanel = webviewPanel;
@@ -204,9 +210,11 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       webviewPanel.onDidChangeViewState((event) => {
         if (event.webviewPanel.active) {
           this.activePanel = event.webviewPanel;
+          this.outlineProvider?.setHeadings(session.headings);
         } else {
           if (this.activePanel === event.webviewPanel) {
             this.activePanel = undefined;
+            this.outlineProvider?.clear();
           }
           const mode = vscode.workspace.getConfiguration('files').get<string>('autoSave', 'off');
           if ((mode === 'onFocusChange' || mode === 'onWindowChange') && document.isDirty) {
@@ -367,6 +375,14 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
             renderHtml();
             break;
           }
+
+          case 'outline:update': {
+            session.headings = message.headings;
+            if (this.activePanel === webviewPanel || webviewPanel.active) {
+              this.outlineProvider?.setHeadings(message.headings);
+            }
+            break;
+          }
         }
       }),
     );
@@ -376,6 +392,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       this.sessions.delete(webviewPanel);
       if (this.activePanel === webviewPanel) {
         this.activePanel = undefined;
+        this.outlineProvider?.clear();
       }
       for (const disposable of disposables) {
         disposable.dispose();
@@ -383,6 +400,16 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
     });
   }
 
+  public revealOutlineHeading(pos: number): void {
+    const session = this.getActiveSession();
+    if (!session) {
+      return;
+    }
+    void session.panel.webview.postMessage({
+      type: 'outline:reveal',
+      pos,
+    } satisfies HostToWebMessage);
+  }
   public reloadActiveWebview(): void {
     const session = this.getActiveSession();
     if (!session) {

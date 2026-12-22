@@ -6,6 +6,13 @@ export interface CustomColorOverrides {
   accent?: string;
 }
 
+export interface OutlineHeadingPayload {
+  id: string;
+  level: number;
+  text: string;
+  pos: number;
+}
+
 export interface EditorConfig {
   themeMode: ThemeMode;
   customColors: CustomColorOverrides;
@@ -57,6 +64,10 @@ export type HostToWebMessage =
       relativePath: string | null;
       webviewUri: string | null;
       error?: string;
+    }
+  | {
+      type: 'outline:reveal';
+      pos: number;
     };
 
 export type WebToHostMessage =
@@ -89,4 +100,8 @@ export type WebToHostMessage =
     }
   | {
       type: 'view:reload';
+    }
+  | {
+      type: 'outline:update';
+      headings: OutlineHeadingPayload[];
     };
