@@ -72,6 +72,18 @@ export function activate(context: vscode.ExtensionContext): void {
       provider.requestExportPng();
     }),
   );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.find', () => {
+      provider.openSearch(false);
+    }),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.replace', () => {
+      provider.openSearch(true);
+    }),
+  );
 }
 
 export function deactivate(): void {}

@@ -105,6 +105,10 @@ export type HostToWebMessage =
     }
   | {
       type: 'export:png';
+    }
+  | {
+      type: 'search:open';
+      withReplace?: boolean;
     };
 
 export type WebToHostMessage =

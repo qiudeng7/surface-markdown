@@ -342,6 +342,9 @@ function bootstrap(): void {
       case 'outline:reveal':
         revealHeadingAt(message.pos);
         break;
+      case 'search:open':
+        searchBar.open(Boolean(message.withReplace));
+        break;
       case 'export:png': {
         const stem = currentFileName.replace(/\.[^.]+$/, '') || 'document';
         void exportEditorToPngBase64(editorHost)

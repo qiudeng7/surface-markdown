@@ -506,6 +506,17 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       type: 'export:png',
     } satisfies HostToWebMessage);
   }
+
+  public openSearch(withReplace: boolean): void {
+    const session = this.getActiveSession();
+    if (!session) {
+      return;
+    }
+    void session.panel.webview.postMessage({
+      type: 'search:open',
+      withReplace,
+    } satisfies HostToWebMessage);
+  }
   public reloadActiveWebview(): void {
     const session = this.getActiveSession();
     if (!session) {
