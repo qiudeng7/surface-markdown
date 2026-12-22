@@ -101,6 +101,6 @@ export const zhCn: MessageBundle = {
   'host.exportPngPickScale': '选择 PNG 导出放大倍率',
   'host.exportPngDefaultTag': '默认',
   'host.exportPngCustomScale': '自定义倍率...',
-  'host.exportPngCustomPrompt': '输入放大倍率（例如 2、3、4，最大 6）',
-  'host.exportPngInvalidScale': '请输入 0.5 到 6 之间的数字。',
+  'host.exportPngCustomPrompt': '输入放大倍率（例如 2、4、8，最大 12）',
+  'host.exportPngInvalidScale': '请输入 0.5 到 12 之间的数字。',
 };
