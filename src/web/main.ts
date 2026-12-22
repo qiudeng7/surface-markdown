@@ -335,7 +335,7 @@ function bootstrap(): void {
       }
       case 'export:png': {
         const stem = currentFileName.replace(/\.[^.]+$/, '') || 'document';
-        void exportEditorToPngBase64(editorHost)
+        void exportEditorToPngBase64(editorHost, { pixelRatio: message.scale })
           .then((base64Data) => {
             bridge.send({
               type: 'export:pngResult',

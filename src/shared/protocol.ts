@@ -107,6 +107,7 @@ export type HostToWebMessage =
     }
   | {
       type: 'export:png';
+      scale?: number;
     }
   | {
       type: 'search:open';
