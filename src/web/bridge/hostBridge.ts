@@ -16,6 +16,7 @@ export interface HostBridge {
   onMessage(handler: (msg: HostToWebMessage) => void): () => void;
   resolveAsset(src: string): Promise<string | null>;
   saveAsset(fileName: string, mimeType: string, base64Data: string): Promise<SaveAssetResult>;
+  pickAsset(): Promise<{ relativePath: string | null; webviewUri: string | null }>;
 }
 
 interface VsCodeWebviewApi {
@@ -48,12 +49,16 @@ function acquireVsCodeApiOnce(): VsCodeWebviewApi {
 function createRequestHelpers(
   send: (msg: WebToHostMessage) => void,
   onMessage: (handler: (msg: HostToWebMessage) => void) => () => void,
-): Pick<HostBridge, 'resolveAsset' | 'saveAsset'> {
+): Pick<HostBridge, 'resolveAsset' | 'saveAsset' | 'pickAsset'> {
   let nextRequestId = 1;
   const makeRequestId = (prefix: string): string => `${prefix}-${nextRequestId++}`;
 
   const pendingResolves = new Map<string, (uri: string | null) => void>();
   const pendingSaves = new Map<string, (result: SaveAssetResult) => void>();
+  const pendingPicks = new Map<
+    string,
+    (result: { relativePath: string | null; webviewUri: string | null }) => void
+  >();
 
   onMessage((msg) => {
     if (msg.type === 'asset:resolved') {
@@ -72,6 +77,15 @@ function createRequestHelpers(
           error: msg.error,
         });
       }
+    } else if (msg.type === 'asset:picked') {
+      const resolver = pendingPicks.get(msg.requestId);
+      if (resolver) {
+        pendingPicks.delete(msg.requestId);
+        resolver({
+          relativePath: msg.relativePath,
+          webviewUri: msg.webviewUri,
+        });
+      }
     }
   });
 
@@ -88,6 +102,13 @@ function createRequestHelpers(
       return new Promise((resolve) => {
         pendingSaves.set(requestId, resolve);
         send({ type: 'asset:save', requestId, fileName, mimeType, base64Data });
+      });
+    },
+    pickAsset(): Promise<{ relativePath: string | null; webviewUri: string | null }> {
+      const requestId = makeRequestId('pick');
+      return new Promise((resolve) => {
+        pendingPicks.set(requestId, resolve);
+        send({ type: 'asset:pick', requestId });
       });
     },
   };
