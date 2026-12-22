@@ -2,7 +2,7 @@
   "name": "surface-markdown",
   "displayName": "Surface Markdown",
   "description": "True WYSIWYG Markdown editor for VSCode with native VSCode keybindings, theme integration, and Monaco code blocks",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "qiudeng7",
   "license": "MIT",
   "repository": {
@@ -58,12 +58,20 @@
         "title": "Surface Markdown: Export as PNG"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "surfaceMarkdown",
+          "title": "Surface Outline",
+          "icon": "resources/outline-icon.svg"
+        }
+      ]
+    },
     "views": {
-      "explorer": [
+      "surfaceMarkdown": [
         {
           "id": "surfaceMarkdown.outline",
-          "name": "Surface Outline",
-          "when": "surfaceMarkdown.hasOutline"
+          "name": "Outline"
         }
       ]
     },
