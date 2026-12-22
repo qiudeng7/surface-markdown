@@ -435,6 +435,50 @@ const convertFenceOrHrOnEnter: Command = (state, dispatch) => {
   return false;
 };
 
+const CONTAINER_PREV_BLOCKS = new Set(['blockquote', 'bullet_list', 'ordered_list', 'table']);
+
+export const deleteEmptyParagraphAfterContainer: Command = (state, dispatch) => {
+  const { selection } = state;
+  if (!selection.empty) {
+    return false;
+  }
+  const { $from } = selection;
+  if ($from.parent.type !== markdownSchema.nodes.paragraph || $from.parent.content.size > 0) {
+    return false;
+  }
+  const parentDepth = $from.depth - 1;
+  const index = $from.index(parentDepth);
+  if (index <= 0) {
+    return false;
+  }
+
+  const prevNode = $from.node(parentDepth).child(index - 1);
+  const blockStart = $from.before($from.depth);
+  const blockEnd = $from.after($from.depth);
+
+  if (CONTAINER_PREV_BLOCKS.has(prevNode.type.name)) {
+    if (dispatch) {
+      let tr = state.tr.delete(blockStart, blockEnd);
+      const targetPos = Math.max(0, blockStart - 1);
+      tr = tr.setSelection(Selection.near(tr.doc.resolve(targetPos), -1)).scrollIntoView();
+      dispatch(tr);
+    }
+    return true;
+  }
+
+  if (prevNode.type === markdownSchema.nodes.code_block) {
+    if (dispatch) {
+      const prevStart = blockStart - prevNode.nodeSize;
+      let tr = state.tr.delete(blockStart, blockEnd);
+      tr = tr.setSelection(NodeSelection.create(tr.doc, prevStart)).scrollIntoView();
+      dispatch(tr);
+    }
+    return true;
+  }
+
+  return false;
+};
+
 export function createVSCodeKeymapPlugin(): Plugin {
   const enterCommand = chainCommands(
     convertFenceOrHrOnEnter,
@@ -446,6 +490,7 @@ export function createVSCodeKeymapPlugin(): Plugin {
     deleteSelection,
     liftListOnBackspace,
     degradeEmptyHeadingOrQuote,
+    deleteEmptyParagraphAfterContainer,
     joinBackward,
     selectNodeBackward,
   );

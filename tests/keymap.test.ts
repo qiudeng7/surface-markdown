@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createAutoPairPlugin } from '../src/web/behavior/autoPair';
 import {
   deleteCurrentBlock,
+  deleteEmptyParagraphAfterContainer,
   duplicateBlockDown,
   insertParagraphAbove,
   insertParagraphBelow,
@@ -164,5 +165,57 @@ describe('autoPair 选区自动包裹', () => {
       view.destroy();
       mount.remove();
     }
+  });
+});
+
+describe('deleteEmptyParagraphAfterContainer 空行退格进入上方容器块末尾', () => {
+  it('在引用块下方空段按 Backspace 删除空段并进入引用末尾，而非把空段变成新引用行', () => {
+    const { doc, blockquote, paragraph } = markdownSchema.nodes;
+    const d = doc.create(null, [
+      blockquote.create(null, [paragraph.create(null, markdownSchema.text('quoted'))]),
+      paragraph.create(),
+    ]);
+    const emptyParaPos = d.firstChild!.nodeSize + 1;
+    let state = EditorState.create({
+      doc: d,
+      selection: TextSelection.create(d, emptyParaPos),
+    });
+
+    const applied = deleteEmptyParagraphAfterContainer(state, (tr) => {
+      state = state.apply(tr);
+    });
+
+    expect(applied).toBe(true);
+    expect(state.doc.childCount).toBe(1);
+    expect(state.doc.firstChild?.type.name).toBe('blockquote');
+    expect(state.doc.firstChild?.childCount).toBe(1);
+    expect(state.selection.$from.parent.textContent).toBe('quoted');
+    expect(state.selection.$from.parentOffset).toBe('quoted'.length);
+  });
+
+  it('在无序列表下方空段按 Backspace 删除空段并进入最后一个列表项末尾', () => {
+    const { doc, bullet_list, list_item, paragraph } = markdownSchema.nodes;
+    const d = doc.create(null, [
+      bullet_list.create({ bullet: '-' }, [
+        list_item.create(null, [paragraph.create(null, markdownSchema.text('item 1'))]),
+      ]),
+      paragraph.create(),
+    ]);
+    const emptyParaPos = d.firstChild!.nodeSize + 1;
+    let state = EditorState.create({
+      doc: d,
+      selection: TextSelection.create(d, emptyParaPos),
+    });
+
+    const applied = deleteEmptyParagraphAfterContainer(state, (tr) => {
+      state = state.apply(tr);
+    });
+
+    expect(applied).toBe(true);
+    expect(state.doc.childCount).toBe(1);
+    expect(state.doc.firstChild?.type.name).toBe('bullet_list');
+    expect(state.doc.firstChild?.childCount).toBe(1);
+    expect(state.selection.$from.parent.textContent).toBe('item 1');
+    expect(state.selection.$from.parentOffset).toBe('item 1'.length);
   });
 });
