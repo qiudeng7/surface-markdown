@@ -3,10 +3,16 @@ import 'prosemirror-gapcursor/style/gapcursor.css';
 import 'prosemirror-tables/style/tables.css';
 import './shell/styles.css';
 import './shell/v2-shell.css';
+import './shell/customCaret.css';
 import './blocks/v2-blocks.css';
 
 import { Selection, TextSelection } from 'prosemirror-state';
-import { DEFAULT_EDITOR_CONFIG, type HostToWebMessage } from '../shared/protocol';
+import {
+  DEFAULT_CURSOR_CONFIG,
+  DEFAULT_EDITOR_CONFIG,
+  type CursorConfig,
+  type HostToWebMessage,
+} from '../shared/protocol';
 import { createAutoPairPlugin } from './behavior/autoPair';
 import { createClipboardPlugin } from './behavior/clipboard';
 import { createMarkdownInputRulesPlugin } from './behavior/inputRules';
@@ -29,6 +35,7 @@ import { createEditorCore, type EditorCore } from './core/editorCore';
 import { createIncrementalSerializer } from './core/incrementalCodec';
 import { exportEditorToPngBase64 } from './export/exportPng';
 import { createContextMenu } from './shell/contextMenu';
+import { createCustomCaretPlugin, type CustomCaretHandle } from './shell/customCaret';
 import { extractHeadings } from './shell/outline';
 import { createSearchBar, createSearchPlugin } from './shell/searchBar';
 import { ThemeManager } from './shell/theme';
@@ -111,6 +118,8 @@ function bootstrap(): void {
   let editorCore: EditorCore | null = null;
   let viewStateStore: ViewStateStore | null = null;
   let foldingController: FoldingController | null = null;
+  let customCaret: CustomCaretHandle | null = null;
+  let currentCursorConfig: CursorConfig = { ...DEFAULT_CURSOR_CONFIG };
   let scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let currentFileName = 'document.md';
 
@@ -208,6 +217,7 @@ function bootstrap(): void {
       },
     });
     foldingController = folding.controller;
+    customCaret = createCustomCaretPlugin(root, currentCursorConfig);
 
     editorCore = createEditorCore({
       mount: editorHost,
@@ -215,6 +225,7 @@ function bootstrap(): void {
       plugins: [
         createSearchPlugin(),
         folding.plugin,
+        customCaret.plugin,
         ...createTablePlugins(),
         createTableControlsPlugin(root),
         createInlineBubblePlugin(root, {
@@ -293,8 +304,10 @@ function bootstrap(): void {
     switch (message.type) {
       case 'doc:init':
         currentFileName = message.fileName || 'document.md';
+        currentCursorConfig = message.config.cursor ?? DEFAULT_CURSOR_CONFIG;
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
+        monacoPool.updateCursorConfig(currentCursorConfig);
         syncController.init(message.markdown, message.rev);
         mountEditor(message.markdown, message.fileName);
         break;
@@ -305,8 +318,11 @@ function bootstrap(): void {
         syncController.handleSaved(message.rev);
         break;
       case 'config:update':
+        currentCursorConfig = message.config.cursor ?? DEFAULT_CURSOR_CONFIG;
         themeManager.apply(message.config);
         monacoPool.refreshTheme();
+        monacoPool.updateCursorConfig(currentCursorConfig);
+        customCaret?.updateConfig(currentCursorConfig);
         break;
       case 'outline:reveal':
         revealHeadingAt(message.pos);

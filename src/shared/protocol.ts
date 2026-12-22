@@ -13,6 +13,32 @@ export interface OutlineHeadingPayload {
   pos: number;
 }
 
+export type CursorStyle =
+  | 'line'
+  | 'block'
+  | 'underline'
+  | 'line-thin'
+  | 'block-outline'
+  | 'underline-thin';
+
+export type CursorBlinking = 'blink' | 'smooth' | 'phase' | 'expand' | 'solid';
+
+export type CursorSmoothCaretAnimation = 'off' | 'explicit' | 'on';
+
+export interface CursorConfig {
+  width: number;
+  style: CursorStyle;
+  blinking: CursorBlinking;
+  smoothCaretAnimation: CursorSmoothCaretAnimation;
+}
+
+export const DEFAULT_CURSOR_CONFIG: CursorConfig = {
+  width: 0,
+  style: 'line',
+  blinking: 'blink',
+  smoothCaretAnimation: 'off',
+};
+
 export interface EditorConfig {
   themeMode: ThemeMode;
   customColors: CustomColorOverrides;
@@ -20,6 +46,7 @@ export interface EditorConfig {
   fontSize: number;
   maxWidth: number;
   imageDir: string;
+  cursor?: CursorConfig;
 }
 
 export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
@@ -29,6 +56,7 @@ export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
   fontSize: 0,
   maxWidth: 860,
   imageDir: 'images',
+  cursor: DEFAULT_CURSOR_CONFIG,
 };
 
 export type HostToWebMessage =

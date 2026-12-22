@@ -1,4 +1,5 @@
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
+import { DEFAULT_CURSOR_CONFIG, type CursorConfig } from '../../shared/protocol';
 
 // Core VSCode editing keybindings & actions (all main-thread, zero Web Workers)
 import 'monaco-editor/esm/vs/editor/contrib/linesOperations/browser/linesOperations';
@@ -258,6 +259,7 @@ export class MonacoCodePool {
   private hostEl: HTMLElement | null = null;
   private currentTarget: HTMLElement | null = null;
   private currentOpts: MonacoAttachOptions | null = null;
+  private cursorConfig: CursorConfig = { ...DEFAULT_CURSOR_CONFIG };
   private suppressChange = false;
   private isSwitchingTarget = false;
   private disposables: monaco.IDisposable[] = [];
@@ -266,6 +268,24 @@ export class MonacoCodePool {
     ensureLightweightJsonLanguage();
   }
 
+  public updateCursorConfig(cursor: CursorConfig): void {
+    this.cursorConfig = { ...DEFAULT_CURSOR_CONFIG, ...cursor };
+    if (this.editor) {
+      this.editor.updateOptions(this.buildMonacoCursorOptions());
+    }
+  }
+
+  private buildMonacoCursorOptions(): monaco.editor.IEditorOptions {
+    const opts: monaco.editor.IEditorOptions = {
+      cursorStyle: this.cursorConfig.style,
+      cursorBlinking: this.cursorConfig.blinking,
+      cursorSmoothCaretAnimation: this.cursorConfig.smoothCaretAnimation,
+    };
+    if (this.cursorConfig.width > 0) {
+      opts.cursorWidth = this.cursorConfig.width;
+    }
+    return opts;
+  }
   public refreshTheme(): void {
     if (typeof document === 'undefined' || !document.body) {
       return;
@@ -452,6 +472,7 @@ export class MonacoCodePool {
       language: 'plaintext',
       theme: SURFACE_THEME_NAME,
       ...this.readTypographyMetrics(),
+      ...this.buildMonacoCursorOptions(),
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       scrollbar: {
