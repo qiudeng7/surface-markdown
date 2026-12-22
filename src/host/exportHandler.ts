@@ -2,14 +2,18 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { t } from '../shared/i18n';
 
-const PRESET_SCALES = [1, 2, 3, 4];
+const PRESET_SCALES = [1, 2, 3, 4, 6, 8];
+const MAX_EXPORT_SCALE = 12;
 
 export async function promptExportPngScale(): Promise<number | null> {
   const cfgScale = vscode.workspace
     .getConfiguration('surfaceMarkdown')
     .get<number>('exportPngScale', 2);
   const defaultScale =
-    typeof cfgScale === 'number' && Number.isFinite(cfgScale) && cfgScale >= 0.5 && cfgScale <= 6
+    typeof cfgScale === 'number' &&
+    Number.isFinite(cfgScale) &&
+    cfgScale >= 0.5 &&
+    cfgScale <= MAX_EXPORT_SCALE
       ? cfgScale
       : 2;
 
@@ -46,7 +50,7 @@ export async function promptExportPngScale(): Promise<number | null> {
     value: String(defaultScale),
     validateInput(input) {
       const num = Number(input.trim());
-      if (!Number.isFinite(num) || num < 0.5 || num > 6) {
+      if (!Number.isFinite(num) || num < 0.5 || num > MAX_EXPORT_SCALE) {
         return t('host.exportPngInvalidScale');
       }
       return undefined;

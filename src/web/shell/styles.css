@@ -450,6 +450,45 @@ body {
   white-space: pre !important;
 }
 
+/* Clean static layout during PNG export: no scrollbars, no clipped code/tables, no empty tail */
+.sm-exporting-png .ProseMirror {
+  min-height: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.sm-exporting-png .sm-code-static,
+.sm-exporting-png .sm-code-static *,
+.sm-exporting-png pre.sm-code-block,
+.sm-exporting-png pre.sm-frontmatter,
+.sm-exporting-png pre.sm-raw-html {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  overflow: hidden !important;
+}
+
+.sm-exporting-png .sm-code-lang-caret {
+  display: none !important;
+}
+
+.sm-exporting-png .tableWrapper {
+  overflow: visible !important;
+}
+
+.sm-exporting-png table {
+  width: 100% !important;
+  table-layout: auto !important;
+  overflow: visible !important;
+}
+
+.sm-exporting-png * {
+  scrollbar-width: none !important;
+}
+
+.sm-exporting-png *::-webkit-scrollbar {
+  display: none !important;
+}
+
 .sm-code-editor-mount {
   width: 100%;
   background: var(--sm-code-bg);

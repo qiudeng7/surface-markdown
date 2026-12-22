@@ -101,6 +101,6 @@ export const en: MessageBundle = {
   'host.exportPngPickScale': 'Select PNG export scale ratio',
   'host.exportPngDefaultTag': 'Default',
   'host.exportPngCustomScale': 'Custom scale...',
-  'host.exportPngCustomPrompt': 'Enter scale multiplier (e.g. 2, 3, 4, max 6)',
-  'host.exportPngInvalidScale': 'Please enter a number between 0.5 and 6.',
+  'host.exportPngCustomPrompt': 'Enter scale multiplier (e.g. 2, 4, 8, max 12)',
+  'host.exportPngInvalidScale': 'Please enter a number between 0.5 and 12.',
 };
