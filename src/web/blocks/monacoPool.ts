@@ -1,5 +1,17 @@
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 
+// Core VSCode editing keybindings & actions (all main-thread, zero Web Workers)
+import 'monaco-editor/esm/vs/editor/contrib/linesOperations/browser/linesOperations';
+import 'monaco-editor/esm/vs/editor/contrib/multicursor/browser/multicursor';
+import 'monaco-editor/esm/vs/editor/contrib/comment/browser/comment';
+import 'monaco-editor/esm/vs/editor/contrib/bracketMatching/browser/bracketMatching';
+import 'monaco-editor/esm/vs/editor/contrib/smartSelect/browser/smartSelect';
+import 'monaco-editor/esm/vs/editor/contrib/wordOperations/browser/wordOperations';
+
+if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
+  void import('monaco-editor/esm/vs/editor/contrib/clipboard/browser/clipboard');
+}
+
 import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution';
 import 'monaco-editor/esm/vs/basic-languages/csharp/csharp.contribution';
 import 'monaco-editor/esm/vs/basic-languages/css/css.contribution';
@@ -202,6 +214,7 @@ export interface MonacoAttachOptions {
   onBlur?: () => void;
   onExitUp?: () => void;
   onExitDown?: () => void;
+  onDeleteEmpty?: () => void;
 }
 
 const SURFACE_THEME_NAME = 'surface-vscode';
@@ -485,6 +498,19 @@ export class MonacoCodePool {
           e.preventDefault();
           e.stopPropagation();
           opts.onBlur?.();
+          return;
+        }
+        if (
+          e.keyCode === monaco.KeyCode.Backspace &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.shiftKey &&
+          editor.getValue() === ''
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          opts.onDeleteEmpty?.();
           return;
         }
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {

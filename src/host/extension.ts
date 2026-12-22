@@ -6,9 +6,16 @@ export function activate(context: vscode.ExtensionContext): void {
   const outlineProvider = new SurfaceOutlineProvider();
   const provider = new SurfaceMarkdownEditorProvider(context.extensionUri, outlineProvider);
 
-  context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('surfaceMarkdown.outline', outlineProvider),
-  );
+  try {
+    context.subscriptions.push(
+      vscode.window.createTreeView('surfaceMarkdown.outline', {
+        treeDataProvider: outlineProvider,
+        showCollapseAll: true,
+      }),
+    );
+  } catch {
+    // Gracefully degrade if the host manifest cache has not refreshed yet
+  }
 
   context.subscriptions.push(
     vscode.commands.registerCommand('surfaceMarkdown.revealOutlineHeading', (pos: number) => {
