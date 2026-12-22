@@ -54,7 +54,6 @@ export class SurfaceOutlineProvider implements vscode.TreeDataProvider<OutlineTr
         : vscode.TreeItemCollapsibleState.None;
     const item = new vscode.TreeItem(element.heading.text || 'Untitled', collapsibleState);
     item.id = `${element.heading.id}:${element.heading.pos}`;
-    item.description = `H${element.heading.level}`;
     item.command = {
       command: 'surfaceMarkdown.revealOutlineHeading',
       title: 'Reveal Heading',
