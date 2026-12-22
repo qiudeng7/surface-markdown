@@ -2,11 +2,18 @@ import * as vscode from 'vscode';
 import { setLocale } from '../shared/i18n';
 import { SurfaceMarkdownEditorProvider } from './editorProvider';
 import { SurfaceOutlineProvider } from './outlineView';
+import { WordCountStatusBar } from './wordCountStatusBar';
 
 export function activate(context: vscode.ExtensionContext): void {
   setLocale(vscode.env.language);
   const outlineProvider = new SurfaceOutlineProvider();
-  const provider = new SurfaceMarkdownEditorProvider(context.extensionUri, outlineProvider);
+  const wordCountStatusBar = new WordCountStatusBar();
+  context.subscriptions.push(wordCountStatusBar);
+  const provider = new SurfaceMarkdownEditorProvider(
+    context.extensionUri,
+    outlineProvider,
+    wordCountStatusBar,
+  );
 
   try {
     context.subscriptions.push(
@@ -90,6 +97,12 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand('surfaceMarkdown.pastePlainText', async () => {
       await provider.pastePlainText();
+    }),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('surfaceMarkdown.cycleWordCountMode', () => {
+      wordCountStatusBar.cycleMode();
     }),
   );
 }

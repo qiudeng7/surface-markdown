@@ -15,15 +15,18 @@ import {
   type ThemeMode,
   type WebToHostMessage,
 } from '../shared/protocol';
+import type { WordCountStats } from '../shared/wordCount';
 import type { SurfaceOutlineProvider } from './outlineView';
 import { promptExportPngScale, saveExportedPng } from './exportHandler';
 import { pickImageAsset } from './assetPicker';
+import type { WordCountStatusBar } from './wordCountStatusBar';
 import { buildWebviewHtml } from './webviewHtml';
 
 interface PanelSession {
   panel: vscode.WebviewPanel;
   document: vscode.TextDocument;
   headings: OutlineHeadingPayload[];
+  stats: WordCountStats | null;
 }
 
 const VALID_THEME_MODES = new Set<ThemeMode>(['follow-vscode', 'light', 'dark', 'custom']);
@@ -190,6 +193,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly outlineProvider?: SurfaceOutlineProvider,
+    private readonly wordCountStatusBar?: WordCountStatusBar,
   ) {}
 
   public async resolveCustomTextEditor(
@@ -203,7 +207,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       localResourceRoots: buildLocalResourceRoots(this.extensionUri, document.uri),
     };
 
-    const session: PanelSession = { panel: webviewPanel, document, headings: [] };
+    const session: PanelSession = { panel: webviewPanel, document, headings: [], stats: null };
     this.sessions.set(webviewPanel, session);
     if (webviewPanel.active) {
       this.activePanel = webviewPanel;
@@ -257,10 +261,14 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
           this.activePanel = event.webviewPanel;
           this.lastActivePanel = event.webviewPanel;
           this.outlineProvider?.setHeadings(session.headings);
+          if (session.stats) {
+            this.wordCountStatusBar?.update(session.stats);
+          }
           void vscode.commands.executeCommand('setContext', 'surfaceMarkdown.hasOutline', true);
         } else {
           if (this.activePanel === event.webviewPanel) {
             this.activePanel = undefined;
+            this.wordCountStatusBar?.hide();
             // Keep outline visible while user clicks into the Explorer sidebar;
             // only hide if another non-surface tab becomes active or all panels close.
           }
@@ -448,6 +456,14 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
             break;
           }
 
+          case 'stats:update': {
+            session.stats = message.stats;
+            if (this.activePanel === webviewPanel || webviewPanel.active) {
+              this.wordCountStatusBar?.update(message.stats);
+            }
+            break;
+          }
+
           case 'export:pngResult': {
             if (message.error || !message.base64Data) {
               void vscode.window.showErrorMessage(
@@ -476,6 +492,7 @@ export class SurfaceMarkdownEditorProvider implements vscode.CustomTextEditorPro
       if (this.activePanel === webviewPanel) {
         this.activePanel = undefined;
         this.outlineProvider?.clear();
+        this.wordCountStatusBar?.hide();
       }
       if (this.lastActivePanel === webviewPanel) {
         this.lastActivePanel = undefined;

@@ -9,6 +9,7 @@ import './blocks/v2-blocks.css';
 
 import { Selection, TextSelection } from 'prosemirror-state';
 import { setLocale } from '../shared/i18n';
+import { countDocumentWords } from '../shared/wordCount';
 import {
   DEFAULT_CURSOR_CONFIG,
   DEFAULT_EDITOR_CONFIG,
@@ -106,6 +107,24 @@ function bootstrap(): void {
     });
   };
 
+  const extractBodyTextForStats = (doc: ReturnType<typeof parseMarkdownToDoc>): string => {
+    const parts: string[] = [];
+    doc.forEach((child) => {
+      if (child.type.name === 'frontmatter') {
+        return;
+      }
+      parts.push(child.textContent);
+    });
+    return parts.join('\n');
+  };
+
+  const syncStatsToHost = (doc: ReturnType<typeof parseMarkdownToDoc>): void => {
+    bridge.send({
+      type: 'stats:update',
+      stats: countDocumentWords(extractBodyTextForStats(doc)),
+    });
+  };
+
   const revealHeadingAt = (pos: number): void => {
     const view = getView();
     if (!view) {
@@ -177,6 +196,7 @@ function bootstrap(): void {
       const nextDoc = parseMarkdownToDoc(markdown);
       editorCore.replaceDocWithoutHistory(nextDoc);
       syncOutlineToHost(nextDoc);
+      syncStatsToHost(nextDoc);
     },
     onSaved: () => {
       editorCore?.markSaved();
@@ -254,12 +274,14 @@ function bootstrap(): void {
       },
       onDocChange: (doc) => {
         syncOutlineToHost(doc);
+        syncStatsToHost(doc);
         const markdown = incrementalSerializer.serialize(doc);
         syncController.notifyLocalEdit(markdown);
       },
     });
 
     syncOutlineToHost(initialDoc);
+    syncStatsToHost(initialDoc);
 
     // Restore persisted cursor & scroll position safely
     if (

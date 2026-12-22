@@ -1,3 +1,5 @@
+import type { WordCountStats } from './wordCount';
+
 export type ThemeMode = 'follow-vscode' | 'light' | 'dark' | 'custom';
 
 export interface CustomColorOverrides {
@@ -162,4 +164,8 @@ export type WebToHostMessage =
       base64Data: string | null;
       suggestedName?: string;
       error?: string;
+    }
+  | {
+      type: 'stats:update';
+      stats: WordCountStats;
     };
