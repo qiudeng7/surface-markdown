@@ -34,7 +34,7 @@ body {
   color: var(--sm-fg);
   font-family: var(--sm-font-family);
   font-size: var(--sm-font-size);
-  line-height: 1.7;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
