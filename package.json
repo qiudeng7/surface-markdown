@@ -185,7 +185,7 @@
     "build": "node scripts/build-host.mjs && vite build",
     "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "package": "node scripts/build-host.mjs && vite build && vsce package --no-dependencies"
+    "package": "node scripts/build-host.mjs && vite build && node scripts/package-vsix.mjs"
   },
   "dependencies": {
     "dompurify": "^3.2.4",

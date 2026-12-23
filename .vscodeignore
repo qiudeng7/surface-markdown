@@ -1,4 +1,5 @@
 .git/
+.github/
 .gitignore
 .worktrees/
 .temp/
@@ -11,5 +12,8 @@ tsconfig*.json
 vite.config.ts
 vitest.config.ts
 pnpm-lock.yaml
+pnpm-workspace.yaml
+system-architecture.svg
+README.md
 *.map
 *.vsix
